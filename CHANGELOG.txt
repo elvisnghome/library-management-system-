@@ -1,0 +1,92 @@
+HKDSE ICT SBA - Corrected Project Files
+
+This folder contains the revised working copy of the five Python files and three CSV files.
+The original uploaded files were not overwritten.
+
+PYTHON CHANGES
+
+main.py
+- Replaced perform_undo() at original lines 133-221 with safer BORROW and RETURN undo handling. It now only reverses loan rows that are actually present and in the expected state, and returns a success/failure value.
+- Changed the member count expression in main_options() from count_csv_rows("members.csv")-1 to count_csv_rows("members.csv"). count_csv_rows() already excludes the header, so the previous subtraction displayed 64 instead of 65.
+
+books_module.py
+- Replaced isbn10_13() (original lines 80-116) with ISBN-10 length, character and check-digit validation before conversion to ISBN-13.
+- Replaced title_check() (original lines 119-139) to reject commas and line breaks so manually written CSV rows remain valid.
+- Replaced author_check() (original lines 142-188) to reject commas, semicolons and line breaks in author names.
+- Replaced isbn_check() (original lines 191-219) to validate ISBN-10 and ISBN-13 check digits and retry invalid input.
+- Replaced publisher_check() (original lines 263-283) and genre_check() (original lines 286-306) to reject commas and line breaks.
+- Updated the CopyID generation block in option1() to check loans.csv as well as books.csv, preventing reuse of an ID still present in historical loan records.
+- Updated the ISBN search branch in option2() to validate ISBN-10/ISBN-13 before searching and to handle invalid input without crashing.
+
+members_module.py
+- Replaced email_checker() (original lines 123-159) with basic structure validation for local part, @ sign and domain.
+- Replaced memberID_checker() (original lines 162-207) to validate the exact M + numeric format using the characters after the first M.
+
+loans_module.py
+- Replaced memberID_loan_check() (original lines 221-266) with the same exact MemberID format validation.
+- Replaced payment_check() (original lines 269-329) to reject malformed amounts and allow no more than two decimal places.
+- Replaced update_member_loan_count() (original lines 332-361) and update_book_quantity() (original lines 364-393) so negative results are rejected rather than silently clamped to zero.
+- Replaced check_loan_returned() (original lines 396-413) to use ReturnDate (field 5) as the return indicator.
+- Replaced find_active_loan() (original lines 522-536) to use ReturnDate (field 5) when identifying active loans.
+
+reports_module.py
+- Changed book availability labels to describe available copy quantity rather than the catalogue Status field.
+- Changed "Total Fines Collected" to "Total Fines Recorded", because the CSV stores the assessed fine amount and does not separately store the amount of cash actually received.
+
+CSV CHANGES
+
+books.csv
+- Original line 41 (CopyID 1040): Code Blue (Sisterhood), Fern Michaels, ISBN 9781496760517, Kensington, 2025, Fiction, English, Available, 1.
+- New line 41: The Hobbit, J.R.R. Tolkien, ISBN 9780547928227, Mariner Books / Houghton Mifflin Harcourt, 2012, Fantasy, English, Available, 1.
+- The replacement edition details were checked against the publisher catalogue information.
+
+members.csv
+- Line 2: M1001 ActiveLoansCount changed from 2 to 3.
+- Line 3: M1002 ActiveLoansCount changed from 1 to 2.
+- Line 4: M1003 ActiveLoansCount changed from 1 to 0.
+- Line 6: M1005 ActiveLoansCount changed from 1 to 2.
+- These counts are calculated from the 18 active loan rows in loans.csv.
+
+loans.csv
+- No changes.
+
+TESTING SUMMARY
+
+- All five Python files compile successfully under Python 3.13.5.
+- 64 automated unit, validation, algorithm, report and data-integrity checks passed.
+- 38 additional menu and function smoke tests passed.
+- Additional end-to-end tests passed for checkout and undo, overdue return and undo, adding a book, adding a member, updating a book, updating a member, and deleting a book without an active loan.
+- The test runs used isolated temporary copies of the CSV files; the supplied project data was not changed during testing.
+- Performance benchmark timings are environment-dependent and are reported separately in the SBA report.
+
+DATA CHECKS AFTER CORRECTION
+
+- 130 book records; 65 member records; 24 loan records.
+- 18 active loans and 6 returned loans.
+- All 130 CopyIDs, 65 MemberIDs and 24 LoanIDs are unique.
+- Every loan references an existing member and book record.
+- Every member ActiveLoansCount matches the number of active loan rows.
+- All ISBN-13 values pass checksum validation and are unique after the CopyID 1040 replacement.
+- 126 catalogue records have Quantity greater than zero; 4 have Quantity equal to zero.
+- Status remains the catalogue status field. Quantity represents copies currently available to borrow.
+
+IMPORTANT
+
+This is a corrected working copy, not a claim that every possible path in every function has been exhaustively tested. The report should describe the automated tests accurately, and screenshots should be captured from the final local copy used for submission.
+- Also changed the Reports menu option text from "Total Fines Collected" to "Total Fines Recorded" so that the menu matches the report output.
+- Removed an obsolete numbered reference comment from members_module.py because it did not point to a verifiable source in the reference list.
+
+ADDITIONAL PERFORMANCE FILE
+
+performance_test.py
+- Added a reproducible benchmark script using only Python standard-library modules.
+- It compares Bubble Sort and the project's Merge Sort on the same 130 real book records and on deterministic test lists of 500, 1,000 and 2,000 records.
+- It performs five runs per algorithm and reports the median time. Timings vary by computer and should be treated as measurements from the test environment, not guaranteed timings on the student's computer.
+- members.csv line 14: corrected the apparent name typo "Logan originThomas" to "Logan Thomas", consistent with the existing email address logan.thomas@email.com. ActiveLoansCount remains 1 and the loan ledger was not changed.
+
+EXTENDED TESTING UPDATE
+
+- 15 additional checks passed for loan lookup helpers, book publisher/genre/language validation, year and loan-duration boundaries, and text-file export from all five report functions.
+- Total automated functional and validation checks: 117 passed (64 core checks + 38 menu/function checks + 15 extended checks).
+- All 74 function definitions in the five application modules were exercised at least once. The three functions in performance_test.py were also executed. This does not mean every possible branch or input combination has exhaustive coverage.
+- Eight separate integration scenarios passed.

@@ -1,0 +1,352 @@
+HKDSE ICT SBA - FINAL SCREENSHOT, FIGURE AND FLOWCHART GUIDE
+
+GENERAL PREPARATION
+
+1. Keep the original project folder unchanged as a backup.
+2. Create a separate folder named SBA_Screenshot_Test.
+3. Copy all five corrected Python files and the three corrected CSV files into that folder.
+4. Run all tests that change data inside this test folder only. Restore the three CSV files from a clean copy before each test that changes records.
+5. Use Python IDLE or the editor used for the project. Turn on line numbers and use a readable zoom level.
+6. For code screenshots, capture the complete function, including its def line and final return/end. If a function is too long, split it into consecutive screenshots and overlap 3-5 lines.
+7. For execution screenshots, show the input and the corresponding output in the same terminal window. Do not crop away the error or success message.
+8. For CSV screenshots, show the column headings and the relevant rows. Do not show unrelated desktop content.
+9. For Figma diagrams, open the link, zoom to fit, select the whole diagram/frame, export as PNG at 2x, and insert the exported image into the report.
+10. The flowcharts must contain only Rounded Rectangle, Parallelogram, Rectangle, Diamond and Arrow shapes.
+
+FIGURES AND DIAGRAMS
+
+FIGURE 1 — OVERALL SYSTEM ARCHITECTURE
+Figma: https://www.figma.com/online-whiteboard/create-diagram/5fe02c05-5e00-4fcf-b037-6023ecde4d85
+Steps:
+1. Open the Figma link.
+2. Zoom to fit the whole architecture diagram.
+3. Check that main.py connects to books_module.py, members_module.py, loans_module.py and reports_module.py.
+4. Check that the modules connect to books.csv, members.csv and loans.csv as shown.
+5. Export the complete diagram as PNG at 2x.
+Caption: Figure 1. Overall System Architecture of the Library Management System.
+
+FIGURE 2 — RELATIONSHIP BETWEEN THE THREE CSV FILES
+Steps:
+1. In Word, select Insert > Shapes.
+2. Add three rectangles labelled books.csv, members.csv and loans.csv.
+3. Connect books.csv to loans.csv with an arrow labelled CopyID.
+4. Connect members.csv to loans.csv with an arrow labelled MemberID.
+5. Keep the three rectangles aligned and make sure the labels are readable.
+6. Select the shapes and arrows, then group them.
+7. Right-click the group and save it as a picture, or take a clear screenshot of the complete diagram.
+Caption: Figure 2. Relationship Between the Three CSV Files Through CopyID and MemberID.
+
+FIGURE 3 — TWO-DIMENSIONAL LIST STRUCTURE
+Steps:
+1. Open IDLE or the Python editor in SBA_Screenshot_Test.
+2. Create a temporary file named show_2d_list.py.
+3. Enter the following code:
+
+book_csv = open("books.csv", "r")
+lines = book_csv.readlines()
+book_csv.close()
+
+all_books = []
+for line in lines[1:4]:
+    all_books.append(line.strip().split(","))
+
+print(all_books)
+
+4. Run the file.
+5. Capture the code and output showing a list containing several inner lists. Do not include the temporary file in the final application folder.
+Caption: Figure 3. Example of a Two-Dimensional List Containing Book Records.
+
+FIGURE 4 — STACK STRUCTURE USED BY THE UNDO FUNCTION
+Steps:
+1. In Word, select Insert > Shapes.
+2. Add three or four rectangles arranged vertically.
+3. Label the top rectangle RETURN (most recent action).
+4. Label the next rectangle BORROW and the lower rectangles as earlier actions.
+5. Add an arrow from the top rectangle to a separate note labelled pop() removes the top action first.
+6. Keep the top of the stack clearly labelled.
+7. Select the shapes and arrows, group them and save the group as a picture.
+Caption: Figure 4. Last-In-First-Out Operation of the Undo Stack.
+
+FIGURE 5 — BOOK TITLE SEARCH FLOWCHART
+Figma: https://www.figma.com/online-whiteboard/create-diagram/178cb1f1-221a-4296-bc96-ffb81d302cdb
+Steps:
+1. Open the Figma link.
+2. Zoom to fit the whole flowchart.
+3. Check every branch and arrow.
+4. Confirm that only the five permitted shapes are used.
+5. Export as PNG at 2x.
+Caption: Figure 5. Flowchart Showing the Merge Sort and Binary Search Process for Finding a Book by Title.
+
+FIGURE 6 — BOOK CHECKOUT FLOWCHART
+Figma: https://www.figma.com/online-whiteboard/create-diagram/64461528-ba12-41a2-b997-04622e25ccf5
+Steps:
+1. Open the Figma link.
+2. Zoom to fit the complete diagram.
+3. Check the member verification, borrowing limit, CopyID validation, confirmation and CSV update branches.
+4. Confirm that only the five permitted shapes are used.
+5. Export as PNG at 2x.
+Caption: Figure 6. Flowchart Showing the Book Checkout Process.
+
+FIGURE 7 — BOOK RETURN FLOWCHART
+Figma: https://www.figma.com/online-whiteboard/create-diagram/d1427fd3-d7dd-4ac0-aff9-cc20d2810760
+Steps:
+1. Open the Figma link.
+2. Zoom to fit the complete diagram.
+3. Check both return methods, fine calculation, payment validation and CSV updates.
+4. Confirm that only the five permitted shapes are used.
+5. Export as PNG at 2x.
+Caption: Figure 7. Flowchart Showing the Book Return Process and Fine Calculation.
+
+FIGURE 8 — MAIN MENU AND SYSTEM STARTUP
+Steps:
+1. Open Command Prompt or the terminal in SBA_Screenshot_Test.
+2. Run: python main.py
+3. Wait until the files are loaded.
+4. Capture the startup information showing 130 books, 65 members and 24 loans, together with the main menu.
+Caption: Figure 8. Main Menu Displayed When the Library Management System Starts.
+
+FIGURE 9A — BOOK CSV RECORDS
+Steps:
+1. Open books.csv in Excel.
+2. Show all column headings and the first five data rows.
+3. Make sure CopyID, Title, ISBN, Status and Quantity are visible.
+4. Capture the screen.
+Caption: Figure 9A. Sample Book Records Stored in books.csv.
+
+FIGURE 9B — MEMBER CSV RECORDS
+Steps:
+1. Open members.csv in Excel.
+2. Show all column headings and the first five data rows.
+3. Make sure MemberID, Name, Email and ActiveLoansCount are visible.
+4. Capture the screen.
+Caption: Figure 9B. Sample Member Records Stored in members.csv.
+
+FIGURE 9C — LOAN CSV RECORDS
+Steps:
+1. Open loans.csv in Excel.
+2. Show all column headings and several active and returned loan rows.
+3. Make sure BorrowDate, DueDate, ReturnDate and FineAmount are visible.
+4. Capture the screen.
+Caption: Figure 9C. Sample Active and Completed Loan Records Stored in loans.csv.
+
+FIGURE 10 — BOOK SEARCH RESULT
+Steps:
+1. Start python main.py.
+2. Select 1 for book management.
+3. Select 2 for viewing book details.
+4. Select 3 for searching by title.
+5. Enter The Hobbit.
+6. Capture the result showing CopyID 1040, title, author, ISBN, publisher, year, genre, language, catalogue status and quantity.
+Caption: Figure 10. Successful Book Search Result for The Hobbit.
+
+FIGURE 11 — ISBN VALIDATION AND CONVERSION
+Use a fresh test copy of the CSV files.
+Steps:
+1. Start the program and select Book Management, then Add New Book.
+2. Enter a temporary title and one author.
+3. Enter invalid ISBN-10 0306406153.
+4. Capture the error message.
+5. Enter valid ISBN-10 0306406152.
+6. Capture the successful conversion to 9780306406157.
+7. Cancel the book addition after the remaining details are displayed.
+Caption: Figure 11. ISBN Validation Rejecting an Invalid Check Digit and Converting a Valid ISBN-10.
+
+FIGURE 12 — SUCCESSFUL BOOK CHECKOUT
+Use a fresh test copy of the CSV files.
+Steps:
+1. Start the program.
+2. Select Loan Management, then Book Checkout.
+3. Enter MemberID M1003.
+4. Enter 1 as the number of books.
+5. Press Enter to use the default 14-day duration.
+6. Enter CopyID 1019.
+7. Confirm the transaction by entering y.
+8. Capture the generated LoanID and successful checkout message.
+Caption: Figure 12. Successful Book Checkout Showing the Generated LoanID.
+
+FIGURE 13 — CHECKOUT CSV UPDATES
+Steps:
+1. Use the same test folder after Figure 12.
+2. Open loans.csv and locate the newly generated LoanID.
+3. Open books.csv and locate CopyID 1019.
+4. Open members.csv and locate M1003.
+5. Capture the relevant rows, preferably in separate images if the screen is too small.
+Caption: Figure 13. CSV Records Updated After a Successful Book Checkout.
+
+FIGURE 14 — OVERDUE RETURN SUMMARY
+Use a fresh test copy of the CSV files.
+Steps:
+1. Start the program.
+2. Select Loan Management, then Book Return.
+3. Select the LoanID method.
+4. Enter L1024.
+5. Confirm the return.
+6. On 26 November 2026, the expected overdue period is 67 days and the fine is HK$335.
+7. Capture the return summary before payment.
+8. If the screenshot is taken on a later date, use the actual displayed overdue days and fine instead of copying the old values.
+Caption: Figure 14. Return Summary Showing the Overdue Days and Calculated Fine.
+
+FIGURE 15 — PAYMENT VALIDATION AND CHANGE
+Continue from a fresh copy of the Figure 14 test data.
+Steps:
+1. When the program requests payment for the HK$335 fine, enter 4.
+2. Capture the insufficient payment error.
+3. Enter 345.
+4. Capture the accepted payment and HK$10 change.
+5. Press Enter to return to the menu.
+Caption: Figure 15. Payment Validation and Change Calculation for an Overdue Return.
+
+FIGURE 16 — UNDO RETURN ACTION
+Use a fresh test copy and complete Figures 14-15 first.
+Steps:
+1. After the return is completed, select Undo Last Action.
+2. Capture the successful undo message.
+3. Open loans.csv and verify that ReturnDate and FineAmount are blank again.
+4. Check that book quantity decreases by one and member active-loan count increases by one.
+Caption: Figure 16. Undo Operation Reversing a Completed Book Return.
+
+FIGURE 17 — UNDO BORROWING ACTION
+Use a fresh test copy and complete Figure 12 first.
+Steps:
+1. After checkout, select Undo Last Action from the main menu.
+2. Confirm the undo operation if requested.
+3. Capture the successful undo message.
+4. Open loans.csv and verify that the newly created active loan row has been removed.
+5. Check that the original book quantity and member count are restored.
+Caption: Figure 17. Undo Operation Reversing a Book Checkout.
+
+FIGURE 18 — LIBRARY REPORT OUTPUT
+Steps:
+1. Start the program.
+2. Select System Reports.
+3. Generate the Active Loans Report.
+4. Capture the report heading and several loan rows.
+5. Repeat for the Overdue Books Report, Total Fines Recorded and Books with Zero Quantity.
+6. Use separate screenshots if all report outputs cannot fit clearly in one image.
+Caption: Figure 18. Examples of Library Reports Generated by the System.
+
+FIGURE 19 — FILE PERSISTENCE AFTER RESTART
+Use a fresh test copy.
+Steps:
+1. In the test copy of books.csv, append this clearly labelled test record as one new row:
+   1131,Persistence Test,J. Example,9780306406157,Test Publisher,2024,Test,English,Available,1
+2. Save the CSV file and close it.
+3. Close the program completely if it is still running.
+4. Start python main.py again.
+5. Capture the startup count showing 131 books loaded.
+6. Search for CopyID 1131 to confirm that the new record can be read.
+7. Do not modify the original submission CSV files for this test.
+Caption: Figure 19. Updated Records Remaining Available After the Program Is Restarted.
+
+FIGURE 20 — PERFORMANCE TEST OUTPUT
+Steps:
+1. Keep performance_test.py in the same folder as books.csv and reports_module.py.
+2. Open the terminal in that folder.
+3. Run: python performance_test.py
+4. Capture the complete output showing record counts, Bubble Sort time, Merge Sort time and ratios.
+Caption: Figure 20. Performance Comparison Between Bubble Sort and Merge Sort.
+
+CODE SCREENSHOTS
+
+For every code screenshot, show the complete function. If it does not fit on one screen, split it into consecutive screenshots with 3-5 overlapping lines. Keep the line numbers visible.
+
+FIGURE 21 — CSV FILE CHECKING CODE
+File: main.py | Lines: 48-81
+Capture the complete check_csv_files() function, including file existence checks, header checking and return value.
+Caption: Figure 21. Python Function for Checking CSV File Existence and Headers.
+
+FIGURE 22 — MAIN MENU AND STARTUP CODE
+File: main.py | Lines: 210-273
+Capture main_options() in two consecutive screenshots if necessary. Show file counts, menu options and the main loop.
+Caption: Figure 22. Main Program Menu and Control Structure.
+
+FIGURE 23 — BINARY SEARCH CODE
+File: books_module.py | Lines: 5-21
+Capture the complete binary_search_by_title() function.
+Caption: Figure 23. Binary Search Algorithm Used to Find a Book by Title.
+
+FIGURE 24 — MERGE SORT CODE
+File: reports_module.py | Lines: 38-100
+Capture merge_lists() and merge_sort(). Use two or three consecutive screenshots if needed.
+Caption: Figure 24. Merge Sort and Merge Lists Functions.
+
+FIGURE 25 — BUBBLE SORT CODE
+File: members_module.py | Lines: 253-288
+Capture the complete printAllMembers() function, including the nested loops and record exchange.
+Caption: Figure 25. Bubble Sort Used to Arrange Members by Active Loan Count.
+
+FIGURE 26 — ISBN-10 CONVERSION CODE
+File: books_module.py | Lines: 80-116
+Capture the complete isbn10_13() function.
+Caption: Figure 26. ISBN-10 Validation and Conversion to ISBN-13.
+
+FIGURE 27 — ISBN INPUT VALIDATION CODE
+File: books_module.py | Lines: 165-201
+Capture the complete isbn_check() function.
+Caption: Figure 27. ISBN Input Validation and Check Digit Verification.
+
+FIGURE 28 — BOOK INPUT VALIDATION CODE
+File: books_module.py | Lines: 118-163 and 244-278
+Capture title_check(), author_check(), publisher_check() and genre_check(). Use separate screenshots if necessary.
+Caption: Figure 28. Validation Functions for Book Information.
+
+FIGURE 29 — EMAIL AND MEMBERID VALIDATION CODE
+File: members_module.py | Lines: 122-163
+Capture email_checker() and memberID_checker().
+Caption: Figure 29. Email and MemberID Validation Functions.
+
+FIGURE 30 — PAYMENT VALIDATION CODE
+File: loans_module.py | Lines: 235-266
+Capture the complete payment_check() function.
+Caption: Figure 30. Payment Validation Function.
+
+FIGURE 31 — BOOK CHECKOUT CODE
+File: loans_module.py | Lines: 325-428
+Capture option3() in two or three consecutive screenshots. Include the function definition, member validation, book validation, CSV updates and undo-stack insertion.
+Caption: Figure 31. Book Checkout Function and Its Validation Procedures.
+
+FIGURE 32 — BOOK RETURN CODE
+File: loans_module.py | Lines: 444-519 and 522-577
+Capture process_return() and option4(). Split the long functions into consecutive screenshots.
+Caption: Figure 32. Book Return Functions and Fine Calculation.
+
+FIGURE 33 — UNDO FUNCTION CODE
+File: main.py | Lines: 133-209
+Capture perform_undo() in two consecutive screenshots. Include both BORROW and RETURN branches.
+Caption: Figure 33. Undo Function for Reversing Borrowing and Returning Transactions.
+
+FIGURE 34 — BOOK RECORD CREATION CODE
+File: books_module.py | Lines: 523-602
+Capture option1() in two consecutive screenshots. Include the CopyID generation block that checks both books.csv and loans.csv.
+Caption: Figure 34. Book Registration and CopyID Generation Function.
+
+FIGURE 35 — BOOK SEARCH CODE
+File: books_module.py | Lines: 605-720
+Capture option2() in two or three consecutive screenshots. Include the ISBN validation branch and the Merge Sort plus Binary Search section.
+Caption: Figure 35. Book Search Function Using Different Search Methods.
+
+FIGURE 36 — MEMBER REGISTRATION AND UPDATE CODE
+File: members_module.py | Lines: 291-357 and 432-518
+Capture option1() and option3().
+Caption: Figure 36. Member Registration and Member Record Update Functions.
+
+FIGURE 37 — REPORT GENERATION CODE
+File: reports_module.py | Lines: 103-186, 189-274, 277-356, 359-396, 399-483 and 486-568.
+Capture the report functions discussed in the report. Use separate screenshots for long functions.
+Caption: Figure 37. Functions Used to Generate Library Reports.
+
+FIGURE 38 — STACK UPDATE FUNCTIONS
+File: loans_module.py | Lines: 268-310
+Capture update_member_loan_count() and update_book_quantity().
+Caption: Figure 38. Functions for Updating Book Quantities and Member Active Loan Counts.
+
+FINAL IMAGE CHECK
+
+Before inserting an image into the report, check that:
+- The complete relevant function or output is visible.
+- Text is readable at normal zoom.
+- No lines are cut off.
+- The screenshot matches the corrected code files.
+- The CSV values shown match the test case.
+- The figure number and caption match the List of Figures.
+- No password, personal information or unrelated desktop content is visible.

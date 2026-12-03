@@ -1,0 +1,952 @@
+HKDSE ICT SBA - ORIGINAL TO CORRECTED CODE AND DATA DIFF
+Generated from the original uploaded files and the corrected working copy.
+
+========== main.py ==========
+--- sba_originals/main.py	2026-11-26 03:53:10.373541711 +0000
++++ sba_corrected/main.py	2026-11-26 04:02:09.854365836 +0000
+@@ -137,90 +137,76 @@
+         loan_ids = action[1]
+         member_id = action[2]
+ 
+-        # Read loans.csv
+         loan_csv = open("loans.csv", "r")
+         lines = loan_csv.readlines()
+         loan_csv.close()
+ 
+-        # Collect CopyIDs of the loans we are about to remove
+         copy_ids = []
+-        for i in range(0, len(lines)):
+-            if lines[i] == "\n" or lines[i] == "\r\n":
+-                continue
+-            if lines[i].startswith("LoanId"):
+-                continue
+-
+-            separate = lines[i].strip().split(",")
+-            if len(separate) >= 7:
+-                for j in range(0, len(loan_ids)):
+-                    if separate[0] == loan_ids[j]:
+-                        copy_ids.append(separate[2])
+-                        break
+-
+-        # Rewrite loans.csv without the undone loan rows
++        removed_ids = []
+         new_lines = []
+-        for i in range(0, len(lines)):
+-            if lines[i] == "\n" or lines[i] == "\r\n":
+-                continue
+ 
+-            if lines[i].startswith("LoanId"):
+-                new_lines.append(lines[i])
++        for line in lines:
++            if line.strip() == "":
++                continue
++            if line.startswith("LoanId"):
++                new_lines.append(line)
+                 continue
+ 
+-            separate = lines[i].strip().split(",")
+-            keep = True
+-            if len(separate) >= 7:
+-                for j in range(0, len(loan_ids)):
+-                    if separate[0] == loan_ids[j]:
+-                        keep = False
+-                        break
+-
+-            if keep == True:
+-                new_lines.append(lines[i])
++            separate = line.strip().split(",")
++            if len(separate) >= 7 and separate[0] in loan_ids and separate[5] == "":
++                copy_ids.append(separate[2])
++                removed_ids.append(separate[0])
++            else:
++                new_lines.append(line)
++
++        if len(removed_ids) == 0:
++            print("[ERROR]: The borrowing records could not be found. Undo was not performed.")
++            return False
+ 
+         loan_csv = open("loans.csv", "w")
+         loan_csv.writelines(new_lines)
+         loan_csv.close()
+ 
+-        # Put each book back and reduce the member's active loan count
+-        for i in range(0, len(copy_ids)):
+-            loans_module.update_book_quantity(copy_ids[i], 1)
++        for copy_id in copy_ids:
++            loans_module.update_book_quantity(copy_id, 1)
+ 
+-        loans_module.update_member_loan_count(member_id, -len(loan_ids))
++        loans_module.update_member_loan_count(member_id, -len(removed_ids))
++        return True
+ 
+     elif action_type == "RETURN":
+         loan_id = action[1]
+         member_id = action[2]
+         copy_id = action[3]
+ 
+-        # Read loans.csv
+         loan_csv = open("loans.csv", "r")
+         lines = loan_csv.readlines()
+         loan_csv.close()
+ 
+-        # Clear ReturnDate and FineAmount for that loan
++        found = False
+         for i in range(0, len(lines)):
+-            if lines[i] == "\n" or lines[i] == "\r\n":
++            if lines[i].strip() == "" or lines[i].startswith("LoanId"):
+                 continue
+-            if lines[i].startswith("LoanId"):
+-                continue
+-
+             separate = lines[i].strip().split(",")
+-            if len(separate) >= 7 and separate[0] == loan_id:
++            if len(separate) >= 7 and separate[0] == loan_id and separate[5] != "":
+                 separate[5] = ""
+                 separate[6] = ""
+                 lines[i] = ",".join(separate) + "\n"
++                found = True
+                 break
+ 
++        if found == False:
++            print("[ERROR]: The returned loan record could not be found. Undo was not performed.")
++            return False
++
+         loan_csv = open("loans.csv", "w")
+         loan_csv.writelines(lines)
+         loan_csv.close()
+ 
+-        # Take the book back out and increase the member's active loan count
+         loans_module.update_book_quantity(copy_id, -1)
+         loans_module.update_member_loan_count(member_id, 1)
++        return True
+ 
+-# Function: Main menu options
++    return False
+ def main_options():
+     current_date = datetime.now().strftime("%Y-%m-%d")
+     current_time = datetime.now().strftime("%H:%M:%S")
+@@ -233,7 +219,7 @@
+         print_header(current_date, current_time, "All files loaded.")
+ 
+         books_count = count_csv_rows("books.csv")
+-        members_count = count_csv_rows("members.csv")-1
++        members_count = count_csv_rows("members.csv")
+         loans_count = count_csv_rows("loans.csv")
+ 
+         print(f"[INFO]: {books_count} books loaded.")
+
+========== books_module.py ==========
+--- sba_originals/books_module.py	2026-11-26 03:53:11.057179730 +0000
++++ sba_corrected/books_module.py	2026-11-26 04:02:10.110360501 +0000
+@@ -78,147 +78,128 @@
+ 
+ # Function: Change ISBN-10 to ISBN-13
+ def isbn10_13(isbn10):
+-    user_input = isbn10.replace("-", "")
+-    user_input = user_input.upper() 
+-    
+-    if "X" in user_input:
+-        cleaned_input = user_input.replace("X", "10")
+-        test_case = int(cleaned_input)
+-        last_remove = test_case // 100
+-    else:
+-        test_case = int(user_input)
+-        last_remove = test_case // 10
++    isbn10 = isbn10.replace("-", "").replace(" ", "").upper()
+ 
+-    str_digits = str(last_remove)
+-    while len(str_digits) < 9:
+-        str_digits = "0" + str_digits
++    if len(isbn10) != 10:
++        raise ValueError("ISBN-10 must contain exactly 10 characters.")
+ 
+-    add_digit = "978" + str_digits
++    for i in range(0, 9):
++        if isbn10[i] not in "0123456789":
++            raise ValueError("The first 9 ISBN-10 characters must be digits.")
+ 
+-    odd_cal = 0
+-    even_cal = 0
+-    
+-    for i in range(0, 12, 2):
+-        odd_cal = odd_cal + int(add_digit[i]) * 1
+-        
+-    for i in range(1, 12, 2):
+-        even_cal = even_cal + int(add_digit[i]) * 3
+-    
+-    total = int(odd_cal + even_cal)
++    if isbn10[9] not in "0123456789X":
++        raise ValueError("The ISBN-10 check character must be a digit or X.")
+ 
+-    check_digit = 10 - (total % 10)
++    total = 0
++    for i in range(0, 9):
++        total = total + int(isbn10[i]) * (10 - i)
+ 
+-    if check_digit == 10:
+-        check_digit = 0
++    if isbn10[9] == "X":
++        check_value = 10
++    else:
++        check_value = int(isbn10[9])
++
++    total = total + check_value
+ 
+-    isbn13 = f"{add_digit}" + f"{check_digit}"
++    if total % 11 != 0:
++        raise ValueError("Invalid ISBN-10 check digit.")
+ 
+-    return isbn13
++    first_twelve = "978" + isbn10[:9]
++    total = 0
++    for i in range(0, 12):
++        if i % 2 == 0:
++            total = total + int(first_twelve[i])
++        else:
++            total = total + int(first_twelve[i]) * 3
++
++    check_digit = (10 - total % 10) % 10
++    return first_twelve + str(check_digit)
+ 
+-# Function: Checking book title
+ def title_check():
+     import main
+ 
+-    has_invalid = True
+     attempt = 0
+-
+-    while has_invalid:
+-        has_invalid = False
+-
++    while True:
+         title = input("- Book Title: ").strip()
+-
+         if title == "":
+-            has_invalid = True
+             print("[ERROR]: Book title must not be left empty.")
+             attempt += 1
++        elif "," in title or "\n" in title or "\r" in title:
++            print("[ERROR]: Book title must not contain commas or line breaks.")
++            attempt += 1
++        else:
++            return title
+ 
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+ 
+-    return title
+-
+-# Function: Checking Author(s)
+ def author_check():
+     import main
+ 
+-    has_invalid = True
+     attempt = 0
+-
+-    while has_invalid:
+-        has_invalid = False
+-
++    while True:
+         num_authors = input("- Number of Authors: ").strip()
+-
+-        if num_authors == "":
+-            has_invalid = True
+-            print("[ERROR]: Number of authors must not be left empty.")
++        if num_authors == "" or not num_authors.isdigit() or int(num_authors) < 1:
++            print("[ERROR]: Enter a whole number of at least 1 author.")
+             attempt += 1
+         else:
+-            is_digit = True
+-            for ch in num_authors:
+-                if ch not in "0123456789":
+-                    is_digit = False
+-                    break
+-
+-            if is_digit == False:
+-                has_invalid = True
+-                print("[ERROR]: Number of authors must be a number.")
+-                attempt += 1
+-            elif int(num_authors) < 1:
+-                has_invalid = True
+-                print("[ERROR]: There must be at least 1 author.")
+-                attempt += 1
+-
++            break
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+ 
+     authors = []
+     for i in range(int(num_authors)):
+-        author_valid = False
+-        while author_valid == False:
++        while True:
+             author_name = input(f"- Author {i+1}: ").strip()
+             if author_name == "":
+                 print("[ERROR]: Author name must not be left empty.")
++            elif "," in author_name or ";" in author_name or "\n" in author_name or "\r" in author_name:
++                print("[ERROR]: Author name must not contain commas, semicolons or line breaks.")
+             else:
+-                author_valid = True
+                 authors.append(author_name)
+-
++                break
+     return "; ".join(authors)
+ 
+-# Function: Checking whether ISBN is valid
+ def isbn_check():
+     import main
+ 
+-    has_invalid = True
+     attempt = 0
+-
+-    while has_invalid:
+-        has_invalid = False
+-
+-        isbn = input("- ISBN: ").strip().replace("-", "")
++    while True:
++        isbn = input("- ISBN: ").strip().replace("-", "").replace(" ", "").upper()
+ 
+         if isbn == "":
+-            has_invalid = True
+             print("[ERROR]: ISBN must not be left empty.")
+             attempt += 1
+         elif len(isbn) == 10:
+-            return isbn10_13(isbn)
++            try:
++                isbn = isbn10_13(isbn)
++                return isbn
++            except ValueError as error:
++                print(f"[ERROR]: {error}")
++                attempt += 1
+         elif len(isbn) == 13 and isbn.isdigit():
+-            return isbn
++            total = 0
++            for i in range(0, 12):
++                if i % 2 == 0:
++                    total = total + int(isbn[i])
++                else:
++                    total = total + int(isbn[i]) * 3
++            expected_check = (10 - total % 10) % 10
++
++            if expected_check == int(isbn[12]):
++                return isbn
++            print("[ERROR]: Invalid ISBN-13 check digit.")
++            attempt += 1
+         else:
+-            has_invalid = True
+-            print("[ERROR]: ISBN must be 10 or 13 digits.")
++            print("[ERROR]: ISBN must contain 10 valid ISBN-10 characters or 13 digits.")
+             attempt += 1
+ 
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+ 
+-    return isbn
+-
+-# Function: Checking Publisher Year
+ def year_check():
+     import main
+ 
+@@ -263,49 +244,39 @@
+ def publisher_check():
+     import main
+ 
+-    has_invalid = True
+     attempt = 0
+-
+-    while has_invalid:
+-        has_invalid = False
+-
++    while True:
+         publisher = input("- Publisher: ").strip()
+-
+         if publisher == "":
+-            has_invalid = True
+             print("[ERROR]: Publisher must not be left empty.")
+             attempt += 1
+-
++        elif "," in publisher or "\n" in publisher or "\r" in publisher:
++            print("[ERROR]: Publisher must not contain commas or line breaks.")
++            attempt += 1
++        else:
++            return publisher
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+ 
+-    return publisher
+-
+-# Function: Checking Genre
+ def genre_check():
+     import main
+ 
+-    has_invalid = True
+     attempt = 0
+-
+-    while has_invalid:
+-        has_invalid = False
+-
++    while True:
+         genre = input("- Genre: ").strip()
+-
+         if genre == "":
+-            has_invalid = True
+             print("[ERROR]: Genre must not be left empty.")
+             attempt += 1
+-
++        elif "," in genre or "\n" in genre or "\r" in genre:
++            print("[ERROR]: Genre must not contain commas or line breaks.")
++            attempt += 1
++        else:
++            return genre.title()
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+ 
+-    return genre.title()
+-
+-# Function: Checking Language
+ def language_check():
+     import main
+ 
+@@ -586,6 +557,19 @@
+             if num_part > last_copy_num:
+                 last_copy_num = num_part
+ 
++    loan_csv = open("loans.csv", "r")
++    loan_lines = loan_csv.readlines()
++    loan_csv.close()
++
++    for i in loan_lines:
++        if i == "\n" or i == "\r\n" or i.startswith("LoanId"):
++            continue
++        separate = i.strip().split(",")
++        if len(separate) >= 3 and separate[2].isdigit():
++            num_part = int(separate[2])
++            if num_part > last_copy_num:
++                last_copy_num = num_part
++
+     next_copy_num = last_copy_num + 1
+     status = "Available"
+ 
+@@ -656,9 +640,26 @@
+ 
+     elif user_choice == "2":
+         print("\n" + "="*terminal_width)
+-        search_value = input("- ISBN: ").strip().replace("-", "")
++        search_value = input("- ISBN: ").strip().replace("-", "").replace(" ", "").upper()
+         if len(search_value) == 10:
+-            search_value = isbn10_13(search_value)
++            try:
++                search_value = isbn10_13(search_value)
++            except ValueError as error:
++                print(f"[ERROR]: {error}")
++                input("\nPress Enter to return to the Manage Books menu...")
++                return
++        elif len(search_value) == 13 and search_value.isdigit():
++            total = 0
++            for i in range(0, 12):
++                total = total + int(search_value[i]) * (1 if i % 2 == 0 else 3)
++            if (10 - total % 10) % 10 != int(search_value[12]):
++                print("[ERROR]: Invalid ISBN-13 check digit.")
++                input("\nPress Enter to return to the Manage Books menu...")
++                return
++        else:
++            print("[ERROR]: Enter a valid ISBN-10 or ISBN-13.")
++            input("\nPress Enter to return to the Manage Books menu...")
++            return
+         printBookDetails(terminal_width, 3, search_value)
+         input("\nPress Enter to return to the Manage Books menu...")
+ 
+
+========== members_module.py ==========
+--- sba_originals/members_module.py	2026-11-26 03:53:09.908914600 +0000
++++ sba_corrected/members_module.py	2026-11-26 04:02:43.072676145 +0000
+@@ -116,97 +116,52 @@
+             main.human_verification()
+             attempt = 0
+     
+-    # Reference ^6
+     return arg1.capitalize()            
+ 
+ # Function: Checking email address
+ def email_checker():
+-    from time import sleep
+-    import main 
++    import main
+ 
+-    has_invalid = True
+     attempt = 0
++    while True:
++        email = input("- Email Address: ").strip().lower()
++        valid = True
+ 
+-    while has_invalid:
+-        has_invalid = False
+-        has_at = False
+-        has_dot = False
+-
+-        email_a = input("- Email Address: ").strip().lower()
+-        sleep(0.3)
+-        
+-        for i in email_a:
+-            if i == "@":
+-                has_at = True
+-            if i == ".":
+-                has_dot = True
+-
+-        if has_at and has_dot:
+-            has_invalid = False
+-        elif email_a == "":
+-            has_invalid = True
+-            print("[ERROR]: Email Address must not be left empty.")
+-            attempt += 1
++        if email == "" or " " in email or email.count("@") != 1:
++            valid = False
+         else:
+-            has_invalid = True
+-            print("[ERROR]: Invalid email address. Please include '@' and '.'.")
+-            attempt += 1
+-        
++            local, domain = email.split("@")
++            if local == "" or domain == "" or "." not in domain:
++                valid = False
++            elif domain.startswith(".") or domain.endswith(".") or ".." in email:
++                valid = False
++            elif local.startswith(".") or local.endswith("."):
++                valid = False
++            elif any(ch in email for ch in ",;<>\\/\n\r"):
++                valid = False
++
++        if valid:
++            return email
++        print("[ERROR]: Enter a valid email address.")
++        attempt += 1
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+ 
+-    return email_a
+-
+-# Function: Checking Member ID
+ def memberID_checker():
+-    from time import sleep
+-    import main 
++    import main
+ 
+-    has_invalid = True
+     attempt = 0
+-
+-    while has_invalid:
+-        has_invalid = False
+-        has_M = False
+-        has_num = False
+-
+-        id_a = input("- Member ID: ").strip()
+-        sleep(0.3)
+-
+-        if id_a == "":
+-            has_invalid = True
+-            print("[ERROR]: Member ID must not be left empty.")
+-            attempt += 1
+-
+-            if attempt == 5:
+-                main.human_verification()
+-                attempt = 0
+-            continue
+-
+-        if id_a[0] == "M":
+-            has_M = True
+-
+-        id_num_part = id_a.replace("M", "")
+-        if id_num_part.isdigit():
+-            id_num = int(id_num_part)
+-            if id_num > 1000:
+-                has_num = True
+-
+-        if has_M and has_num:
+-            has_invalid = False
+-        else:
+-            has_invalid = True
+-            print("[ERROR]: Invalid Member ID.")
+-            attempt += 1
+-        
++    while True:
++        member_id = input("- Member ID: ").strip()
++        if len(member_id) > 1 and member_id[0] == "M" and member_id[1:].isdigit() and int(member_id[1:]) > 1000:
++            return member_id
++        print("[ERROR]: Enter a Member ID in the format M followed by a number greater than 1000.")
++        attempt += 1
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+ 
+-    return id_a
+-
+-# Function: Display member details
+ def printMemberDetails(terminal_width, num, var):
+     from datetime import datetime
+ 
+
+========== loans_module.py ==========
+--- sba_originals/loans_module.py	2026-11-26 03:53:11.080909203 +0000
++++ sba_corrected/loans_module.py	2026-11-26 04:02:09.995750511 +0000
+@@ -219,200 +219,109 @@
+ 
+ # Function: Checking MemberID input for loans
+ def memberID_loan_check():
+-    
+-    from time import sleep
++    import main
+ 
+-    has_invalid = True
+     attempt = 0
+-
+-    while has_invalid:
+-        has_invalid = False
+-
++    while True:
+         member_id = input("- Member ID: ").strip()
+-
+-        if member_id == "":
+-            has_invalid = True
+-            print("[ERROR]: Member ID must not be left empty.")
+-            attempt += 1
+-
+-            if attempt == 5:
+-                main.human_verification()
+-                attempt = 0
+-            continue
+-
+-        if member_id[0] != "M":
+-            has_invalid = True
+-            print("[ERROR]: Member ID must start with 'M'.")
+-            attempt += 1
+-            continue
+-
+-        num_part = member_id.replace("M", "")
+-        if num_part.isdigit() == False:
+-            has_invalid = True
+-            print("[ERROR]: Invalid Member ID.")
+-            attempt += 1
+-            continue
+-
+-        if int(num_part) <= 1000:
+-            has_invalid = True
+-            print("[ERROR]: Invalid Member ID.")
+-            attempt += 1
+-            continue
+-
++        if len(member_id) > 1 and member_id[0] == "M" and member_id[1:].isdigit() and int(member_id[1:]) > 1000:
++            return member_id
++        print("[ERROR]: Enter a Member ID in the format M followed by a number greater than 1000.")
++        attempt += 1
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+ 
+-    return member_id
+-
+-# Function: Checking payment amount
+ def payment_check(fine_amount):
+-    
+-    from time import sleep
++    import main
+ 
+-    has_invalid = True
+     attempt = 0
+-
+-    while has_invalid:
+-        has_invalid = False
+-
++    while True:
+         amount = input("- Amount paid by member: $").strip()
++        valid = amount != ""
+ 
+-        if amount == "":
+-            has_invalid = True
+-            print("[ERROR]: Amount must not be left empty.")
+-            attempt += 1
+-        else:
+-            decimal_count = 0
+-            is_valid = True
+-
++        if valid:
+             if amount.count(".") > 1:
+-                is_valid = False
++                valid = False
++            elif "." in amount:
++                parts = amount.split(".")
++                if parts[0] == "" or not parts[0].isdigit() or parts[1] == "" or not parts[1].isdigit() or len(parts[1]) > 2:
++                    valid = False
++            elif not amount.isdigit():
++                valid = False
+ 
+-            for ch in amount:
+-                if ch not in "0123456789.":
+-                    is_valid = False
+-                if ch == ".":
+-                    decimal_count += 1
+-
+-            if is_valid == False:
+-                has_invalid = True
+-                print("[ERROR]: Amount must be a valid number.")
++        if not valid:
++            print("[ERROR]: Enter a valid payment amount with no more than 2 decimal places.")
++            attempt += 1
++        else:
++            amount_float = float(amount)
++            if amount_float < fine_amount:
++                print("[ERROR]: Amount paid must be equal to or more than the fine.")
+                 attempt += 1
+             else:
+-                if "." in amount:
+-                    parts = amount.split(".")
+-                    if len(parts[1]) > 2:
+-                        has_invalid = True
+-                        print("[ERROR]: Amount cannot have more than 2 decimal places.")
+-                        attempt += 1
+-                    else:
+-                        amount_float = float(amount)
+-                        if amount_float < fine_amount:
+-                            has_invalid = True
+-                            print("[ERROR]: Amount paid must be equal to or more than the fine.")
+-                            attempt += 1
+-                        else:
+-                            return amount_float
+-                else:
+-                    amount_float = float(amount)
+-                    if amount_float < fine_amount:
+-                        has_invalid = True
+-                        print("[ERROR]: Amount paid must be equal to or more than the fine.")
+-                        attempt += 1
+-                    else:
+-                        return amount_float
++                return amount_float
+ 
+         if attempt == 5:
+             main.human_verification()
+             attempt = 0
+-            sleep(0.3)
+ 
+-# Function: Update member Active Loans Count
+ def update_member_loan_count(member_id, change):
+     member_csv = open("members.csv", "r")
+     lines = member_csv.readlines()
+     member_csv.close()
+ 
+-    updated = False
+-
+     for i in range(0, len(lines)):
+-        if lines[i] == "\n" or lines[i] == "\r\n":
+-            continue
+-        if lines[i].startswith("MemberID"):
++        if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("MemberID"):
+             continue
+-
+         separate = lines[i].strip().split(",")
+         if len(separate) >= 4 and separate[0] == member_id:
+             current_count = int(separate[3])
+             new_count = current_count + change
+             if new_count < 0:
+-                new_count = 0
++                return False
+             separate[3] = str(new_count)
+             lines[i] = ",".join(separate) + "\n"
+-            updated = True
+-            break
+-
+-    if updated == True:
+-        member_csv = open("members.csv", "w")
+-        member_csv.writelines(lines)
+-        member_csv.close()
+-        return True
++            member_csv = open("members.csv", "w")
++            member_csv.writelines(lines)
++            member_csv.close()
++            return True
+     return False
+ 
+-# Function: Update book quantity
+ def update_book_quantity(copy_id, change):
+     book_csv = open("books.csv", "r")
+     lines = book_csv.readlines()
+     book_csv.close()
+ 
+-    updated = False
+-
+     for i in range(0, len(lines)):
+-        if lines[i] == "\n" or lines[i] == "\r\n":
+-            continue
+-        if lines[i].startswith("CopyID"):
++        if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("CopyID"):
+             continue
+-
+         separate = lines[i].strip().split(",")
+         if len(separate) >= 10 and separate[0] == copy_id:
+             current_qty = int(separate[9])
+             new_qty = current_qty + change
+             if new_qty < 0:
+-                new_qty = 0
++                return False
+             separate[9] = str(new_qty)
+             lines[i] = ",".join(separate) + "\n"
+-            updated = True
+-            break
+-
+-    if updated == True:
+-        book_csv = open("books.csv", "w")
+-        book_csv.writelines(lines)
+-        book_csv.close()
+-        return True
++            book_csv = open("books.csv", "w")
++            book_csv.writelines(lines)
++            book_csv.close()
++            return True
+     return False
+ 
+-# Function: Check if loan already returned
+ def check_loan_returned(loan_id):
+     loan_csv = open("loans.csv", "r")
+     lines = loan_csv.readlines()
+     loan_csv.close()
+ 
+-    for i in lines:
+-        if i == "\n" or i == "\r\n":
+-            continue
+-        if i.startswith("LoanId"):
++    for line in lines:
++        if line.strip() == "" or line.startswith("LoanId"):
+             continue
+-
+-        separate = i.strip().split(",")
++        separate = line.strip().split(",")
+         if len(separate) >= 7 and separate[0] == loan_id:
+-            if separate[6] == "":
+-                return False
+-            else:
+-                return True
++            return separate[5] != ""
+     return "not_found"
+ 
+-# Function: Option 3 - Process a Loan Checkout
+ def option3(terminal_width):
+     
+     from time import sleep
+@@ -524,18 +433,14 @@
+     lines = loan_csv.readlines()
+     loan_csv.close()
+ 
+-    for i in lines:
+-        if i == "\n" or i == "\r\n":
++    for line in lines:
++        if line.strip() == "" or line.startswith("LoanId"):
+             continue
+-        if i.startswith("LoanId"):
+-            continue
+-
+-        separate = i.strip().split(",")
+-        if len(separate) >= 7 and separate[2] == copy_id and separate[1] == member_id and separate[6] == "":
++        separate = line.strip().split(",")
++        if len(separate) >= 7 and separate[2] == copy_id and separate[1] == member_id and separate[5] == "":
+             return separate[0]
+     return "not_found"
+ 
+-# Function: Process return
+ def process_return(terminal_width, loan_id):
+     from datetime import datetime
+     from time import sleep
+
+========== reports_module.py ==========
+--- sba_originals/reports_module.py	2026-11-26 03:53:09.775445484 +0000
++++ sba_corrected/reports_module.py	2026-11-26 04:02:14.328191772 +0000
+@@ -389,8 +389,8 @@
+     print("-"*terminal_width)
+     print(f"As of: {current_time}")
+     print(f"Total Titles: {total_books}")
+-    print(f"Available Titles: {available_books}")
+-    print(f"Unavailable Titles: {unavailable_books}")
++    print(f"Titles with Available Copies: {available_books}")
++    print(f"Titles with Zero Available Copies: {unavailable_books}")
+     print("-"*terminal_width)
+ 
+     input("\nPress Enter to return to Reports menu...")
+@@ -422,10 +422,10 @@
+                 returned_with_fine.append(separate)
+ 
+     print("-"*terminal_width)
+-    print("Total Fines Collected Report")
++    print("Total Fines Recorded Report")
+     print("-"*terminal_width)
+     print(f"As of: {current_time}")
+-    print(f"Total Fines Collected: ${round(total_fines, 2)}")
++    print(f"Total Fines Recorded: ${round(total_fines, 2)}")
+     print("-"*terminal_width)
+ 
+     if len(returned_with_fine) == 0:
+@@ -459,9 +459,9 @@
+ 
+             with open(filename, "w") as file:
+                 file.write("=" * 60 + "\n")
+-                file.write("Report: Total Fines Collected\n")
++                file.write("Report: Total Fines Recorded\n")
+                 file.write("As of: " + current_time + "\n")
+-                file.write("Total Fines Collected: $" + str(round(total_fines, 2)) + "\n")
++                file.write("Total Fines Recorded: $" + str(round(total_fines, 2)) + "\n")
+                 file.write("=" * 60 + "\n\n")
+ 
+                 for loan in returned_with_fine:
+@@ -578,7 +578,7 @@
+         [2] Overdue Books Report
+         [3] Members with Active Loans
+         [4] All Books Summary
+-        [5] Total Fines Collected
++        [5] Total Fines Recorded
+         [6] Books with Zero Quantity
+         [0] Back to Main Menu
+         """
+
+========== books.csv ==========
+--- sba_originals/books.csv	2026-11-26 03:53:10.536843299 +0000
++++ sba_corrected/books.csv	2026-11-26 04:02:09.882513218 +0000
+@@ -38,7 +38,7 @@
+ 1037,Guess Again,Charlie Donlea,9781496753960,Kensington,2025,Fiction,English,Available,1
+ 1038,Long Time Gone,Charlie Donlea,9781496751140,Kensington Publishing Corporation,2025,Fiction,English,Available,1
+ 1039,Running Scared,Lisa Jackson,9781496710468,Kensington Publishing Corporation,2018,Fiction,English,Available,2
+-1040,Code Blue (Sisterhood),Fern Michaels,9781496760517,Kensington,2025,Fiction,English,Available,1
++1040,The Hobbit,J.R.R. Tolkien,9780547928227,Mariner Books / Houghton Mifflin Harcourt,2012,Fantasy,English,Available,1
+ 1041,Those Empty Eyes: A Chilling Novel of Suspense with a Shocking Twist,Charlie Donlea,9781496727176,Kensington,2023,Fiction,English,Available,3
+ 1042,A Court of Thorns and Roses 6,Sarah J. Maas,9781639739134,Bloomsbury USA,2026,Fiction,English,Available,1
+ 1043,Sing the 50 United States! (Classic Seuss),Dr. Seuss,9798217228560,Random House Books for Young Readers,2025,Fiction,English,Available,3
+
+========== members.csv ==========
+--- sba_originals/members.csv	2026-11-26 03:53:10.535063625 +0000
++++ sba_corrected/members.csv	2026-11-26 04:06:48.815547814 +0000
+@@ -1,9 +1,9 @@
+ MemberID,Name,Email,ActiveLoansCount
+-M1001,Liam Smith,liam.smith@email.com,2
+-M1002,Noah Johnson,noah.johnson@email.com,1
+-M1003,Oliver Williams,oliver.williams@email.com,1
++M1001,Liam Smith,liam.smith@email.com,3
++M1002,Noah Johnson,noah.johnson@email.com,2
++M1003,Oliver Williams,oliver.williams@email.com,0
+ M1004,James Brown,james.brown@email.com,0
+-M1005,Elijah Jones,elijah.jones@email.com,1
++M1005,Elijah Jones,elijah.jones@email.com,2
+ M1006,William Garcia,william.garcia@email.com,0
+ M1007,Benjamin Miller,benjamin.miller@email.com,0
+ M1008,Lucas Davis,lucas.davis@email.com,0
+@@ -11,7 +11,7 @@
+ M1010,Michael Lopez,michael.lopez@email.com,2
+ M1011,Daniel Wilson,daniel.wilson@email.com,0
+ M1012,Jacob Anderson,jacob.anderson@email.com,0
+-M1013,Logan originThomas,logan.thomas@email.com,1
++M1013,Logan Thomas,logan.thomas@email.com,1
+ M1014,Jackson Taylor,jackson.taylor@email.com,0
+ M1015,Mateo Martin,mateo.martin@email.com,0
+ M1016,Jack Lee,jack.lee@email.com,0
+
+========== loans.csv ==========

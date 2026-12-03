@@ -1,0 +1,104 @@
+HKDSE ICT SBA REPORT - ORIGINAL TO REVISED CONTENT CHANGE LOG
+
+The paragraph numbers below refer to the original uploaded Word report's paragraph order. Page numbers may change when the revised report is formatted and screenshots are inserted.
+
+1. INTRODUCTION / BACKGROUND
+Original report, paragraph 13:
+"The public library serves a local community with approximately 60 registered members and holds around 150 books."
+Revised report, section 1.1 and 1.6.8:
+The sample data is described using the verified counts: 130 book records, 65 member records and 24 loan records.
+
+2. SYSTEM ARCHITECTURE
+Original report, paragraph 143:
+"The system is organised into four primary modules..."
+Revised report, sections 1.6.1 and 2.1.1:
+The five Python files are listed separately: main.py, books_module.py, members_module.py, loans_module.py and reports_module.py. main.py is included as the program controller rather than being omitted from the module description.
+
+3. CATALOGUE STATUS AND QUANTITY
+Original report:
+The distinction between the Status and Quantity fields was not explained consistently.
+Revised report, section 1.6.7:
+Status is described as the catalogue status. Quantity is described as the number of copies currently available to borrow. A record can therefore have Status="Available" while Quantity=0.
+
+4. DATA STRUCTURES AND UNDO
+Original report:
+The undo tuple example and parts of the explanation did not match the actual Python action tuple.
+Revised report, sections 2.3.2-2.3.5 and 2.5.5:
+The report describes the actual one-dimensional lists, lists of records, Bubble Sort, Merge Sort, Binary Search and the BORROW/RETURN stack action formats. The undo explanation matches the corrected perform_undo() function.
+
+5. ALGORITHMS AND PSEUDOCODE
+Original report:
+Some algorithm explanations and screenshots did not make the complete logic easy to copy or compare with the program.
+Revised report, section 2.5:
+Binary Search, Merge Sort, book checkout, book return and undo are presented as editable pseudocode. The pseudocode follows the actual implementation, including the fact that invalid CopyID entries are skipped during the fixed checkout-entry loop.
+
+6. FLOWCHARTS
+Original report:
+The previous return flowchart included a predefined-process symbol.
+Revised report, section 2.5:
+Three new flowcharts are supplied for book title search, checkout and return. They use only Rounded Rectangle, Parallelogram, Rectangle, Diamond and Arrow shapes.
+
+7. INPUT VALIDATION
+Original report:
+The code descriptions did not fully account for ISBN check digits, payment format and the exact MemberID format.
+Revised report, section 2.6:
+The report describes ISBN-10 and ISBN-13 check-digit validation, basic email structure checks, MemberID format checks, numeric boundaries and payment validation as implemented in the corrected files.
+
+8. TESTING AND DEBUGGING
+Original report, paragraph 769:
+It stated that print flags, trace tables, breakpoints and stubs were used.
+Original report, paragraph 822:
+"After each fix, the full test suite (48 cases) was re-run."
+Original report, paragraph 988:
+"Coverage: 100% of requirements have at least one test case."
+Revised report, Chapter 3 and Appendix A:
+The report records 117 automated checks and eight integration scenarios. It describes the actual use of controlled input, temporary CSV copies, compilation, function tests, menu tests and data-integrity checks. It does not claim that stubs, trace tables or 100% code coverage were completed. It also states that formal testing with an actual librarian was not conducted.
+
+9. PERFORMANCE TESTING
+Original report, paragraph 954:
+It claimed that choosing Merge Sort over Bubble Sort reduced sorting time by 99%.
+Original report, paragraphs 1018-1019:
+It reported 132 records sorted in 0.004212 seconds.
+Original report, paragraph 1048:
+It reported 1,000 searches in 0.010014 seconds.
+Revised report, section 3.7 and Appendix C:
+The performance comparison uses the corrected dataset of 130 actual book records and generated datasets of 500, 1,000 and 2,000 records. Five runs are performed and the median is reported. The results are described as environment-dependent rather than as a universal percentage improvement.
+
+10. CONCLUSION AND REFLECTION
+Original report:
+The conclusion claimed that all ten bugs were discovered through deliberate test cases and that the report's performance improvement was 99%.
+Revised report, Chapter 4:
+The conclusion refers to the actual test results, the demonstrated functionality and the remaining limitations. No unsupported bug count or universal speed improvement is claimed.
+
+11. REFERENCES
+Original report:
+The reference list contained sources that were not consistently linked to in-text citations.
+Revised report:
+The reference list uses Harvard author-date citations. The PowerPoint slides and classroom handouts are excluded. The replacement list uses official Python documentation, the ISBN Users' Manual, NIST algorithm entries, a university algorithm reference and the library catalogue record used for The Hobbit.
+
+12. AI ACKNOWLEDGEMENT
+Original report, paragraph 983:
+"The AI was used only as a reference tool... all final implementation decisions and written content are my own."
+Revised report:
+The acknowledgement accurately states that ChatGPT was used to assist with report writing, code review, debugging, pseudocode, flowcharts and test preparation. It does not claim that AI was used only for reference queries.
+
+13. APPENDICES
+Original report:
+Appendix A contained a 48-case test log and Appendix B claimed 100% requirements coverage.
+Revised report:
+Appendix A contains 117 functional and validation checks, eight integration scenarios, and a separate coverage matrix. Appendix C contains a reproducible performance benchmark. Appendix D contains the proposed reservation queue pseudocode. Appendix E records AI usage.
+
+14. CSV DATA CHANGES
+books.csv, line 41:
+Original CopyID 1040: Code Blue (Sisterhood), Fern Michaels, ISBN 9781496760517.
+Revised CopyID 1040: The Hobbit, J.R.R. Tolkien, ISBN 9780547928227, Mariner Books / Houghton Mifflin Harcourt, 2012, Fantasy, English, Available, Quantity 1.
+
+members.csv:
+- Line 2, M1001: ActiveLoansCount 2 -> 3.
+- Line 3, M1002: ActiveLoansCount 1 -> 2.
+- Line 4, M1003: ActiveLoansCount 1 -> 0.
+- Line 6, M1005: ActiveLoansCount 1 -> 2.
+- Line 14, M1013: "Logan originThomas" -> "Logan Thomas"; ActiveLoansCount remains 1.
+
+loans.csv:
+No changes.
