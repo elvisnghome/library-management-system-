@@ -219,8 +219,6 @@ def copyID_loan_check():
 
 # Function: Checking MemberID input for loans
 def memberID_loan_check():
-    import main
-
     attempt = 0
     while True:
         member_id = input("- Member ID: ").strip()
@@ -233,8 +231,6 @@ def memberID_loan_check():
             attempt = 0
 
 def payment_check(fine_amount):
-    import main
-
     attempt = 0
     while True:
         amount = input("- Amount paid by member: $").strip()
