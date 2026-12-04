@@ -146,7 +146,7 @@ def report_active_loans(terminal_width):
             from time import sleep
             import os
 
-            default_filename = f"active_loans_report_{datetime.now().strftime('%Y-%m-%d')}.txt"
+            default_filename = f"report_active_loans_{datetime.now().strftime('%Y-%m-%d')}.txt"
 
             custom_filename = input(f"Enter a filename (or press Enter to use default '{default_filename}'): ").strip()
             if custom_filename == "":
@@ -234,7 +234,7 @@ def report_overdue_books(terminal_width):
             from time import sleep
             import os
 
-            default_filename = f"overdue_books_report_{datetime.now().strftime('%Y-%m-%d')}.txt"
+            default_filename = f"report_overdue_books_{datetime.now().strftime('%Y-%m-%d')}.txt"
 
             custom_filename = input(f"Enter a filename (or press Enter to use default '{default_filename}'): ").strip()
             if custom_filename == "":
@@ -318,7 +318,7 @@ def report_members_active(terminal_width):
             from time import sleep
             import os
 
-            default_filename = f"members_active_loans_report_{datetime.now().strftime('%Y-%m-%d')}.txt"
+            default_filename = f"report_members_active_loans_{datetime.now().strftime('%Y-%m-%d')}.txt"
 
             custom_filename = input(f"Enter a filename (or press Enter to use default '{default_filename}'): ").strip()
             if custom_filename == "":
@@ -443,7 +443,7 @@ def report_fines(terminal_width):
             from time import sleep
             import os
 
-            default_filename = f"fines_report_{datetime.now().strftime('%Y-%m-%d')}.txt"
+            default_filename = f"report_fines_{datetime.now().strftime('%Y-%m-%d')}.txt"
 
             custom_filename = input(f"Enter a filename (or press Enter to use default '{default_filename}'): ").strip()
             if custom_filename == "":
@@ -524,7 +524,7 @@ def report_zero_quantity(terminal_width):
             from time import sleep
             import os
 
-            default_filename = f"zero_quantity_report_{datetime.now().strftime('%Y-%m-%d')}.txt"
+            default_filename = f"report_zero_quantity_{datetime.now().strftime('%Y-%m-%d')}.txt"
 
             custom_filename = input(f"Enter a filename (or press Enter to use default '{default_filename}'): ").strip()
             if custom_filename == "":

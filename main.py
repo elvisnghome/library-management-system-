@@ -265,11 +265,16 @@ def main_options():
             if len(undo_stack) == 0:
                 print("[INFO]: No actions to undo.")
             else:
-                last_action = undo_stack.pop()
-                print(f"[INFO]: Undoing action: {last_action[0]} (Loan ID: {last_action[1]})")
-                perform_undo(last_action)
-                print("[INFO]: Undo complete.")
-                print(f"Remaining actions in stack: {len(undo_stack)}")
+                option_input = input(f"Please confirm to undo your latest loan transaction (y/n): ").lower()
+
+                if option_input not in ("y", "yes"):
+                    print("\n[INFO]: Undo was not performed.")
+                else:
+                    last_action = undo_stack.pop()
+                    print(f"[INFO]: Undoing action: {last_action[0]} (Loan ID: {last_action[1]})")
+                    perform_undo(last_action)
+                    print("[INFO]: Undo complete.")
+                    print(f"Remaining actions in stack: {len(undo_stack)}")
             input("\nPress Enter to continue...")
 
 # Function: Main function
