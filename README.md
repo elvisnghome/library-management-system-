@@ -1,33 +1,32 @@
 # Library Management System
 
-A Python-based system efficiently managing a library's book collection and user interactions.
+This project is developed for my ICT SBA project. It is used to manage books, members and borrowing records in a library.
 
-## Prerequisites
+## 1. Requirements
+- Python 3.6+ (Check your version with `python --version`)
+- No additional libraries are required.
 
-* **Python 3.6+** (Check your version with `python --version`)
-
-## Installation
-
-1. **Download all the project files and ensure that they are saved together in the same directory.**
-
-## Usage
-
-Run the main script from the directory:
-
+## 2. How to Run the Program
+1. Make sure Python 3.6 is installed.
+2. Put all the Python and CSV files in the same folder.
+3. Open the folder in a terminal or command prompt.
+4. Run the following command:
 ```bash
 python main.py
 ```
 
-## Project Structure
+## 3. Files
+- ```main.py``` -- Main program
+- ```books_module.py``` -- Book management
+- ```members_module.py``` -- Member management
+- ```loans_module.py``` -- Borrowing and returning books
+- ```reports_module.py``` -- Report generation
+- ```books.csv ``` -- Stores book records
+- ```members.csv``` -- Stores member records
+- ```loans.csv``` -- Stores loan records
 
-```text
-library-management-system/
-├── main.py      
-├── books_module.py
-├── members_module.py
-├── loans_module.py
-├── books.csv
-├── members.csv
-├── loans.csv
-└── README.md
-```
+## 4. Important Notes
+- Keep all the Python and CSV files in the same folder.
+- Do not rename or delete the CSV files.
+- The CSV files store the data, so keep them safe.
+- Always run the program using ```main.py```.
