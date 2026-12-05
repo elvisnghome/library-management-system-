@@ -16,14 +16,14 @@ python main.py
 ```
 
 ## 3. Files
-- ```main.py``` -- Main program
-- ```books_module.py``` -- Book management
-- ```members_module.py``` -- Member management
-- ```loans_module.py``` -- Borrowing and returning books
-- ```reports_module.py``` -- Report generation
-- ```books.csv ``` -- Stores book records
-- ```members.csv``` -- Stores member records
-- ```loans.csv``` -- Stores loan records
+- ```main.py``` — Main program
+- ```books_module.py``` — Book management
+- ```members_module.py``` — Member management
+- ```loans_module.py``` — Borrowing and returning books
+- ```reports_module.py``` — Report generation
+- ```books.csv ``` — Stores book records
+- ```members.csv``` — Stores member records
+- ```loans.csv``` — Stores loan records
 
 ## 4. Important Notes
 - Keep all the Python and CSV files in the same folder.
