@@ -1,5 +1,8 @@
 # System Reports
 
+import sys
+main = sys.modules['__main__']
+
 # Helper: Get member name from MemberID
 def get_member_name(member_id):
     member_csv = open("members.csv", "r")
@@ -569,7 +572,6 @@ def report_zero_quantity(terminal_width):
 
 # Function: Reports menu
 def report_selection(terminal_width):
-    import main
     from time import sleep
 
     while True:

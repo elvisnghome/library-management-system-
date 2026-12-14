@@ -88,7 +88,6 @@ def check_memberID(memberID):
 
 # Function: Checking First and Last name
 def name_checker(arg2):
-    import main
 
     num_symbols = "0123456789!@#$%^&*()_+-=[]{}|;:',.<>?/~`" + '"'
 
@@ -120,7 +119,6 @@ def name_checker(arg2):
 
 # Function: Checking email address
 def email_checker():
-    import main
 
     attempt = 0
     while True:
@@ -149,7 +147,6 @@ def email_checker():
             attempt = 0
 
 def memberID_checker():
-    import main
 
     attempt = 0
     while True:
@@ -163,50 +160,6 @@ def memberID_checker():
             attempt = 0
 
 def printMemberDetails(terminal_width, num, var):
-    from datetime import datetime
-
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
-
-    found = False
-
-    for i in range(0, len(lines)):
-        if lines[i] == "\n" or lines[i] == "\r\n":
-            continue
-
-        if lines[i].startswith("MemberID"):
-            continue
-
-        columns = lines[i].strip().split(",")
-
-        if len(columns) >= 4 and columns[num].lower() == var.lower():
-            memberID = columns[0]
-            name = columns[1]
-            email = columns[2]
-            active_loans = columns[3]
-
-            current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-            print("-"*terminal_width + "\n")
-            print("Member Search Results:")
-            print("-"*terminal_width)
-            print(f"- Member ID: {memberID}")
-            print(f"- Name: {name}")
-            print(f"- Email Address: {email}")
-            print(f"- Active Loans: {active_loans}")
-            print(f"- As of: {current_time}")
-            print("-"*terminal_width)
-
-            found = True
-            break
-
-    if found == False:
-        print("[ERROR]: Member not found in system.")
-        print("Returning back to Manage Library Members menu...\n\n")
-
-# Function: Display member details without pause
-def showMemberDetails(terminal_width, num, var):
     from datetime import datetime
 
     member_csv = open("members.csv", "r")
@@ -358,7 +311,7 @@ def option1(terminal_width):
 
 # Function: Visit Member Details
 def option2(terminal_width):
-    import main
+
     from time import sleep
 
     options = """
@@ -430,7 +383,7 @@ def option2(terminal_width):
 
 # Function: Update a Member
 def option3(terminal_width):
-    import main
+
     from time import sleep
 
     print("Please enter the Member ID to begin updating:")
@@ -438,7 +391,7 @@ def option3(terminal_width):
     id_status = check_memberID(id)
 
     if id_status == True:
-        showMemberDetails(terminal_width, 0, id)
+        printMemberDetails(terminal_width, 0, id)
 
         options = """
         [1] Name
@@ -551,8 +504,7 @@ def update_member_field(memberID, field, new_value):
 
 # Function: Selection for user
 def member_selection(terminal_width):
-    # Importing inside a function avoid circular import
-    import main
+
     from time import sleep
     
     while True:

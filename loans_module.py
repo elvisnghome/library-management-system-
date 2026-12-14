@@ -574,7 +574,7 @@ def option4(terminal_width):
 
 # Function: Selection for user
 def loan_selection(terminal_width):
-    
+
     from time import sleep
 
     while True:

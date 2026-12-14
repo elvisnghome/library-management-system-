@@ -1,5 +1,8 @@
 # Manage Books (Add, View, Update, Delete)
 
+import sys
+main = sys.modules['__main__']
+
 """"REUSEABLE FUNCTIONS"""
 # ----- Binary Search (Chapter 6.1) -----
 def binary_search_by_title(sorted_data, target):
@@ -861,7 +864,7 @@ def option4(terminal_width):
                 continue
 
             separate = i.strip().split(",")
-            if len(separate) >= 7 and separate[2] == copy_id and separate[6] == "":
+            if len(separate) >= 7 and separate[2] == copy_id and separate[5] == "":
                 has_active_loan = True
                 break
 
