@@ -134,9 +134,8 @@ def perform_undo(action):
         loan_ids = action[1]
         member_id = action[2]
 
-        loan_csv = open("loans.csv", "r")
-        lines = loan_csv.readlines()
-        loan_csv.close()
+        with open("loans.csv", "r", newline="") as loan_csv:
+            lines = loan_csv.readlines()
 
         copy_ids = []
         removed_ids = []
@@ -160,9 +159,8 @@ def perform_undo(action):
             print("[ERROR]: The borrowing records could not be found. Undo was not performed.")
             return False
 
-        loan_csv = open("loans.csv", "w")
-        loan_csv.writelines(new_lines)
-        loan_csv.close()
+        with open("loans.csv", "w", newline="") as loan_csv:
+            loan_csv.writelines(new_lines)
 
         for copy_id in copy_ids:
             loans_module.update_book_quantity(copy_id, 1)
@@ -175,9 +173,8 @@ def perform_undo(action):
         member_id = action[2]
         copy_id = action[3]
 
-        loan_csv = open("loans.csv", "r")
-        lines = loan_csv.readlines()
-        loan_csv.close()
+        with open("loans.csv", "r", newline="") as loan_csv:
+            lines = loan_csv.readlines()
 
         found = False
         for i in range(0, len(lines)):
@@ -195,9 +192,8 @@ def perform_undo(action):
             print("[ERROR]: The returned loan record could not be found. Undo was not performed.")
             return False
 
-        loan_csv = open("loans.csv", "w")
-        loan_csv.writelines(lines)
-        loan_csv.close()
+        with open("loans.csv", "w", newline="") as loan.csv:
+            loan_csv.writelines(lines)
 
         loans_module.update_book_quantity(copy_id, -1)
         loans_module.update_member_loan_count(member_id, 1)

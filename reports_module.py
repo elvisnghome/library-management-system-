@@ -74,9 +74,8 @@ def merge_sort(data, key_index, ascending):
 def report_active_loans(terminal_width):
     from datetime import datetime
 
-    loan_csv = open("loans.csv", "r")
-    lines = loan_csv.readlines()
-    loan_csv.close()
+    with open("loans.csv", "r", newline="") as loan_csv:
+        lines = loan_csv.readlines()
 
     current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -160,9 +159,8 @@ def report_active_loans(terminal_width):
 def report_overdue_books(terminal_width):
     from datetime import datetime
 
-    loan_csv = open("loans.csv", "r")
-    lines = loan_csv.readlines()
-    loan_csv.close()
+    with open("loans.csv", "r", newline="") as loan_csv:
+        lines = loan_csv.readlines()
 
     current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     today = datetime.now().strftime("%Y-%m-%d")
@@ -248,9 +246,8 @@ def report_overdue_books(terminal_width):
 def report_members_active(terminal_width):
     from datetime import datetime
 
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -330,9 +327,8 @@ def report_members_active(terminal_width):
 def report_all_books(terminal_width):
     from datetime import datetime
 
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -370,9 +366,8 @@ def report_all_books(terminal_width):
 def report_fines(terminal_width):
     from datetime import datetime
 
-    loan_csv = open("loans.csv", "r")
-    lines = loan_csv.readlines()
-    loan_csv.close()
+    with open("loans.csv", "r", newline="") as loan_csv:
+        lines = loan_csv.readlines()
 
     current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -457,9 +452,8 @@ def report_fines(terminal_width):
 def report_zero_quantity(terminal_width):
     from datetime import datetime
 
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 

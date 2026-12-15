@@ -38,14 +38,13 @@ def binary_search_by_title(sorted_data, target):
 
 # Check whether the ISBN exists in the CSV file
 def check_isbn(isbn):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     csv_not_empty = "not_empty" #True
 
     if len(lines) == 2 and (lines[1] == "\n" or lines[1] == "\r\n"): # Windows might create it as \r\n
         csv_not_empty = "empty" #False
-        book_csv.close()
         return csv_not_empty
     
     if csv_not_empty == "not_empty":
@@ -59,22 +58,19 @@ def check_isbn(isbn):
             isbn_exist = separate[3]
             
             if isbn_exist == isbn:
-                book_csv.close()
                 return True
         else:
-            book_csv.close()
             return False
 
 # Check whether the CopyID exists in the CSV file
 def check_copyID(copy_id):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     csv_not_empty = "not_empty"
 
     if len(lines) == 2 and (lines[1] == "\n" or lines[1] == "\r\n"):
         csv_not_empty = "empty"
-        book_csv.close()
         return csv_not_empty
 
     if csv_not_empty == "not_empty":
@@ -86,10 +82,8 @@ def check_copyID(copy_id):
             id_exist = separate[0]
 
             if id_exist == copy_id:
-                book_csv.close()
                 return True
         else:
-            book_csv.close()
             return False
 
 # Function: Change ISBN-10 to ISBN-13
@@ -346,8 +340,8 @@ def quantity_check():
 
 # Function: Display book details
 def printBookDetails(terminal_width, num, var):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     found = False
 
@@ -390,17 +384,14 @@ def printBookDetails(terminal_width, num, var):
             found = True
             break
 
-    book_csv.close()
-
     if found == False:
         print("[ERROR]: Book not found in system.")
         print("Returning back to Manage Books menu...\n\n")
 
 # Function: Display all books matching a genre
 def printBooksByGenre(terminal_width, var):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     count = 0
 
@@ -441,9 +432,8 @@ def printBooksByGenre(terminal_width, var):
         
 # Function: Display all books
 def printAllBooks(terminal_width):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     count = 0
 
@@ -470,9 +460,8 @@ def printAllBooks(terminal_width):
 
 # Function: Get current quantity of a book
 def get_book_quantity(copy_id):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     for i in range(0, len(lines)):
         if lines[i] == "\n" or lines[i] == "\r\n":
@@ -487,9 +476,8 @@ def get_book_quantity(copy_id):
 
 # Function: Update a specific field for a book
 def update_book_field(copy_id, field, new_value):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     updated = False
 
@@ -550,9 +538,8 @@ def option1(terminal_width):
     language = language_check()
     quantity = quantity_check()
 
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     last_copy_num = 1000
 
@@ -565,9 +552,8 @@ def option1(terminal_width):
             if num_part > last_copy_num:
                 last_copy_num = num_part
 
-    loan_csv = open("loans.csv", "r")
-    loan_lines = loan_csv.readlines()
-    loan_csv.close()
+    with open("loans.csv", "r", newline="") as loan_csv:
+        loan_lines = loan_csv.readlines()
 
     for i in loan_lines:
         if i == "\n" or i == "\r\n" or i.startswith("LoanId"):
@@ -595,9 +581,9 @@ def option1(terminal_width):
 
     if confirm in ("y", "yes"):
         copy_id = str(next_copy_num)
-        book_csv = open("books.csv", "a")
-        book_csv.write(f"{copy_id},{title},{author},{isbn},{publisher},{year},{genre},{language},{status},{quantity}\n")
-        book_csv.close()
+        with open("books.csv", "a", newline="") as book_csv:
+            writer = csv.writer(book_csv)
+            writer.writerow([copy_id, title, author, isbn, publisher, year, genre, language, status, quantity])
 
         if quantity == 1:
             print(f"\n[INFO]: Book '{title}' added successfully with 1 copy.")
@@ -691,9 +677,8 @@ def option2(terminal_width):
         search_value = input("- Book Title: ").strip()
         
         # Load all books into a list
-        book_csv = open("books.csv", "r")
-        lines = book_csv.readlines()
-        book_csv.close()
+        with open("books.csv", "r", newline="") as book_csv:
+            lines = book_csv.readlines()
         
         all_books = []
         for i in lines:
@@ -889,9 +874,8 @@ def option4(terminal_width):
         printBookDetails(terminal_width, 0, copy_id)
 
         # Check whether this book is currently on loan
-        loan_csv = open("loans.csv", "r")
-        loan_lines = loan_csv.readlines()
-        loan_csv.close()
+        with open("loans.csv", "r", newline="") as loan_csv:
+            loan_lines = loan_csv.readlines()
 
         has_active_loan = False
 
@@ -915,9 +899,8 @@ def option4(terminal_width):
         confirm = input("Are you sure you want to delete this book? (y/n) ").lower()
 
         if confirm in ("y", "yes"):
-            book_csv = open("books.csv", "r")
-            lines = book_csv.readlines()
-            book_csv.close()
+            with open("books.csv", "r", newline="") as book_csv:
+                lines = book_csv.readlines()
 
             deleted = False
 
@@ -933,11 +916,12 @@ def option4(terminal_width):
                     break
 
             if deleted == True:
-                book_csv = open("books.csv", "w")
-                for i in lines:
-                    if i != "":
-                        book_csv.write(i)
-                book_csv.close()
+                with open("books.csv", "w", newline="") as book_csv:
+                    writer = csv.writer(book_csv)
+
+                    for i in lines:
+                        if i.strip() != "":
+                            writer.writerow(next(csv.reader([i])))
 
                 print(f"\n[INFO]: Book with CopyID '{copy_id}' deleted successfully.")
                 input("\nPress Enter to return to the Manage Books menu...")

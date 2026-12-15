@@ -7,9 +7,8 @@ main = sys.modules['__main__']
 """"REUSEABLE FUNCTIONS"""
 # Check whether a book CopyID exists and is available
 def check_copyID_available(copy_id):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     for i in lines:
         if i == "\n" or i == "\r\n":
@@ -27,9 +26,8 @@ def check_copyID_available(copy_id):
 
 # Check whether a member exists
 def check_memberID_loans(member_id):
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     for i in lines:
         if i == "\n" or i == "\r\n":
@@ -44,9 +42,8 @@ def check_memberID_loans(member_id):
 
 # Get current active loans for a member
 def get_member_active_loans(member_id):
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     for i in lines:
         if i == "\n" or i == "\r\n":
@@ -61,9 +58,8 @@ def get_member_active_loans(member_id):
 
 # Get book title by CopyID
 def get_book_title_loans(copy_id):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     for i in lines:
         if i == "\n" or i == "\r\n":
@@ -78,9 +74,8 @@ def get_book_title_loans(copy_id):
 
 # Get member name by MemberID
 def get_member_name_loans(member_id):
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     for i in lines:
         if i == "\n" or i == "\r\n":
@@ -95,9 +90,8 @@ def get_member_name_loans(member_id):
 
 # Get next available LoanID
 def get_next_loanID():
-    loan_csv = open("loans.csv", "r")
-    lines = loan_csv.readlines()
-    loan_csv.close()
+    with open("loans.csv", "r", newline="") as loan_csv:
+        lines = loan_csv.readlines()
 
     last_num = 1000
 
@@ -263,9 +257,8 @@ def payment_check(fine_amount):
             attempt = 0
 
 def update_member_loan_count(member_id, change):
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     for i in range(0, len(lines)):
         if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("MemberID"):
@@ -285,9 +278,8 @@ def update_member_loan_count(member_id, change):
     return False
 
 def update_book_quantity(copy_id, change):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
+    with open("books.csv", "r", newline="") as book_csv:
+        lines = book_csv.readlines()
 
     for i in range(0, len(lines)):
         if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("CopyID"):
@@ -307,9 +299,8 @@ def update_book_quantity(copy_id, change):
     return False
 
 def check_loan_returned(loan_id):
-    loan_csv = open("loans.csv", "r")
-    lines = loan_csv.readlines()
-    loan_csv.close()
+    with open("loans.csv", "r", newline="") as loan_csv:
+        lines = loan_csv.readlines()
 
     for line in lines:
         if line.strip() == "" or line.startswith("LoanId"):
@@ -409,9 +400,9 @@ def option_checkout(terminal_width):
         loan_id = get_next_loanID()
         loan_ids.append(loan_id)
 
-        loan_csv = open("loans.csv", "a")
-        loan_csv.write(f"{loan_id},{member_id},{c},{borrow_date},{due_date},,\n")
-        loan_csv.close()
+        with open("loans.csv", "a", newline="") as loan_csv:
+            writer = csv.writer(loan_csv)
+            writer.writerow([loan_id, member_id, c, borrow_date, due_date, "", ""])
 
         update_book_quantity(c, -1)
 
@@ -426,9 +417,8 @@ def option_checkout(terminal_width):
 
 # Function: Find active loan by CopyID + MemberID
 def find_active_loan(copy_id, member_id):
-    loan_csv = open("loans.csv", "r")
-    lines = loan_csv.readlines()
-    loan_csv.close()
+    with open("loans.csv", "r", newline="") as loan_csv:
+        lines = loan_csv.readlines()
 
     for line in lines:
         if line.strip() == "" or line.startswith("LoanId"):
@@ -442,9 +432,8 @@ def process_return(terminal_width, loan_id):
     from datetime import datetime
     from time import sleep
 
-    loan_csv = open("loans.csv", "r")
-    lines = loan_csv.readlines()
-    loan_csv.close()
+    with open("loans.csv", "r", newline="") as loan_csv:
+        lines = loan_csv.readlines()
 
     updated = False
 

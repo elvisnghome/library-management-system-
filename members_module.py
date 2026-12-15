@@ -7,14 +7,13 @@ main = sys.modules['__main__']
 """"REUSEABLE FUNCTIONS"""
 # Check whether the name exists in the CSV file
 def check_name(name):
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     csv_not_empty = "not_empty" #True
 
     if len(lines) == 2 and (lines[1] == "\n" or lines[1] == "\r\n"): # Windows might create it as \r\n
         csv_not_empty = "empty" #False
-        member_csv.close()
         return csv_not_empty
     
     if csv_not_empty == "not_empty":
@@ -30,22 +29,19 @@ def check_name(name):
             name_exist = separate[1].strip()
 
             if name_exist.casefold() == name.strip().casefold():
-                member_csv.close()
                 return True
         else:
-            member_csv.close()
             return False
 
 # Check whether the email exists in the CSV file
 def check_email(email):
-        member_csv = open("members.csv", "r")
-        lines = member_csv.readlines()
+        with open("members.csv", "r", newline="") as member_csv:
+            lines = member_csv.readlines()
 
         csv_not_empty = "not_empty" #True
         
         if len(lines) == 2 and (lines[1] == "\n" or lines[1] == "\r\n"): # Windows might create it as \r\n
             csv_not_empty = "empty" #False
-            member_csv.close()
             return csv_not_empty
         
         if csv_not_empty == "not_empty":
@@ -57,22 +53,19 @@ def check_email(email):
                 email_exist = separate[2].strip().lower()
                 
                 if email_exist == email.strip().lower():
-                    member_csv.close()
                     return True
             else:
-                member_csv.close()
                 return False
 
 # Check whether the member ID exists in the CSV file
 def check_memberID(memberID):
-        member_csv = open("members.csv", "r")
-        lines = member_csv.readlines()
+        with open("members.csv", "r", newline="") as member_csv:
+            lines = member_csv.readlines()
 
         csv_not_empty = "not_empty" #True
         
         if len(lines) == 2 and (lines[1] == "\n" or lines[1] == "\r\n"): # Windows might create it as \r\n
             csv_not_empty = "empty" #False
-            member_csv.close()
             return csv_not_empty
         
         if csv_not_empty == "not_empty":
@@ -84,10 +77,8 @@ def check_memberID(memberID):
                 id_exist = separate[0]
                 
                 if id_exist == memberID:
-                    member_csv.close()
                     return True
             else:
-                member_csv.close()
                 return False
 
 # Function: Checking First and Last name
@@ -180,9 +171,8 @@ def memberID_checker():
 def printMemberDetails(terminal_width, num, var):
     from datetime import datetime
 
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     found = False
 
@@ -222,9 +212,8 @@ def printMemberDetails(terminal_width, num, var):
 
 # Function: Display all members sorted by Active Loans descending
 def printAllMembers(terminal_width):
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     members = []
 
@@ -282,9 +271,8 @@ def option1(terminal_width):
             sleep(0.5)
             return
         elif email_cont == False or email_cont == "empty":
-            member_csv = open("members.csv", "r")
-            lines = member_csv.readlines()
-            member_csv.close()
+            with open("members.csv", "r", newline="") as member_csv:
+                lines = member_csv.readlines()
 
             last_member_num = 1000
 
@@ -309,10 +297,11 @@ def option1(terminal_width):
             confirm = input("\nDo you want to add this member? (y/n) ").lower()
 
             if confirm in ("y", "yes"):
-                member_csv = open("members.csv", "a")
                 member_id = f"M{last_member_num + 1}"
-                member_csv.write(member_id + "," + name + "," + email + ",0\n")    
-                member_csv.close()
+
+                with open("members.csv", "a", newline="") as member_csv:
+                    writer = csv.writer(member_csv)
+                    writer.writerow([member_id, name, email, 0])
                 
                 print(f"\n[INFO]: Member '{name}' added successfully with ID '{member_id}'.")
                 input("\nPress Enter to return to the Manage Library Members menu...")
@@ -490,9 +479,8 @@ def option3(terminal_width):
 
 # Function: Update a specific field for a member
 def update_member_field(memberID, field, new_value):
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
+    with open("members.csv", "r", newline="") as member_csv:
+        lines = member_csv.readlines()
 
     updated = False
 
