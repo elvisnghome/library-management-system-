@@ -878,11 +878,11 @@ Generated from the original uploaded files and the corrected working copy.
                  returned_with_fine.append(separate)
  
      print("-"*terminal_width)
--    print("Total Fines Collected Report")
+-    print("Total Fines Recorded Report")
 +    print("Total Fines Recorded Report")
      print("-"*terminal_width)
      print(f"As of: {current_time}")
--    print(f"Total Fines Collected: ${round(total_fines, 2)}")
+-    print(f"Total Fines Recorded: ${round(total_fines, 2)}")
 +    print(f"Total Fines Recorded: ${round(total_fines, 2)}")
      print("-"*terminal_width)
  
@@ -891,10 +891,10 @@ Generated from the original uploaded files and the corrected working copy.
  
              with open(filename, "w") as file:
                  file.write("=" * 60 + "\n")
--                file.write("Report: Total Fines Collected\n")
+-                file.write("Report: Total Fines Recorded\n")
 +                file.write("Report: Total Fines Recorded\n")
                  file.write("As of: " + current_time + "\n")
--                file.write("Total Fines Collected: $" + str(round(total_fines, 2)) + "\n")
+-                file.write("Total Fines Recorded: $" + str(round(total_fines, 2)) + "\n")
 +                file.write("Total Fines Recorded: $" + str(round(total_fines, 2)) + "\n")
                  file.write("=" * 60 + "\n\n")
  
@@ -903,7 +903,7 @@ Generated from the original uploaded files and the corrected working copy.
          [2] Overdue Books Report
          [3] Members with Active Loans
          [4] All Books Summary
--        [5] Total Fines Collected
+-        [5] Total Fines Recorded
 +        [5] Total Fines Recorded
          [6] Books with Zero Quantity
          [0] Back to Main Menu

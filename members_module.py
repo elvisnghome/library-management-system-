@@ -1,5 +1,8 @@
 # Manage Library Members (Add, View, Update)
 
+import sys
+main = sys.modules['__main__']
+
 """"REUSEABLE FUNCTIONS"""
 # Check whether the name exists in the CSV file
 def check_name(name):
@@ -97,7 +100,7 @@ def name_checker(arg2):
     while has_invalid:
         has_invalid = False
 
-        arg1 = input(f"{arg2} name: ").strip().lower()
+        arg1 = input(f"{arg2} name: ").strip()
 
         for i in arg1:
             if i in num_symbols:
@@ -115,7 +118,7 @@ def name_checker(arg2):
             main.human_verification()
             attempt = 0
     
-    return arg1.capitalize()            
+    return arg1          
 
 # Function: Checking email address
 def email_checker():

@@ -511,7 +511,7 @@ def process_return(terminal_width, loan_id):
         update_member_loan_count(member_id, -1)
 
         print(f"\n[INFO]: Loan '{loan_id}' returned successfully.")
-        main.undo_stack.append(("RETURN", loan_id, member_id, copy_id))
+        main.undo_stack.append(("RETURN", loan_id, member_id, copy_id, fine))
         input("\nPress Enter to return to Loan Menu...")
 
 # Function: Option 4 - Process a Loan Return

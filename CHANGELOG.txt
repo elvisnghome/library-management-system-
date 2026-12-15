@@ -31,7 +31,7 @@ loans_module.py
 
 reports_module.py
 - Changed book availability labels to describe available copy quantity rather than the catalogue Status field.
-- Changed "Total Fines Collected" to "Total Fines Recorded", because the CSV stores the assessed fine amount and does not separately store the amount of cash actually received.
+- Changed "Total Fines Recorded" to "Total Fines Recorded", because the CSV stores the assessed fine amount and does not separately store the amount of cash actually received.
 
 CSV CHANGES
 
@@ -73,7 +73,7 @@ DATA CHECKS AFTER CORRECTION
 IMPORTANT
 
 This is a corrected working copy, not a claim that every possible path in every function has been exhaustively tested. The report should describe the automated tests accurately, and screenshots should be captured from the final local copy used for submission.
-- Also changed the Reports menu option text from "Total Fines Collected" to "Total Fines Recorded" so that the menu matches the report output.
+- Also changed the Reports menu option text from "Total Fines Recorded" to "Total Fines Recorded" so that the menu matches the report output.
 - Removed an obsolete numbered reference comment from members_module.py because it did not point to a verifiable source in the reference list.
 
 ADDITIONAL PERFORMANCE FILE

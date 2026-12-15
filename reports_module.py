@@ -398,7 +398,7 @@ def report_all_books(terminal_width):
 
     input("\nPress Enter to return to Reports menu...")
 
-# Function: View Total Fines Collected
+# Function: View Total Fines Recorded
 def report_fines(terminal_width):
     from datetime import datetime
 

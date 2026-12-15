@@ -119,7 +119,6 @@ def isbn10_13(isbn10):
     return first_twelve + str(check_digit)
 
 def title_check():
-    import main
 
     attempt = 0
     while True:
@@ -138,7 +137,6 @@ def title_check():
             attempt = 0
 
 def author_check():
-    import main
 
     attempt = 0
     while True:
@@ -166,7 +164,6 @@ def author_check():
     return "; ".join(authors)
 
 def isbn_check():
-    import main
 
     attempt = 0
     while True:
@@ -204,7 +201,6 @@ def isbn_check():
             attempt = 0
 
 def year_check():
-    import main
 
     has_invalid = True
     attempt = 0
@@ -245,7 +241,6 @@ def year_check():
 
 # Function: Checking Publisher
 def publisher_check():
-    import main
 
     attempt = 0
     while True:
@@ -263,7 +258,6 @@ def publisher_check():
             attempt = 0
 
 def genre_check():
-    import main
 
     attempt = 0
     while True:
@@ -281,7 +275,6 @@ def genre_check():
             attempt = 0
 
 def language_check():
-    import main
 
     has_invalid = True
     attempt = 0
@@ -311,7 +304,6 @@ def language_check():
 
 # Function: Checking Quantity
 def quantity_check():
-    import main
 
     has_invalid = True
     attempt = 0
@@ -606,7 +598,7 @@ def option1(terminal_width):
 
 # Function: View Book Details
 def option2(terminal_width):
-    import main
+
     from time import sleep
 
     options = """
@@ -724,7 +716,7 @@ def option2(terminal_width):
 
 # Function: Update Book Information
 def option3(terminal_width):
-    import main
+
     from time import sleep
 
     print("Please enter the CopyID to begin updating:")
@@ -919,7 +911,7 @@ def option4(terminal_width):
 
 # Function: Selection for user
 def book_selection(terminal_width):
-    import main
+
     from time import sleep
     
     while True:

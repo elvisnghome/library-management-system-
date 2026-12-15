@@ -9,13 +9,9 @@ try:
     terminal_size = os.get_terminal_size().columns
     if terminal_size < 80:
         print("[ERROR]: Terminal is too small to display the details correctly.")
-        terminal_issue = input("Do you want to continue? (y/n) ").strip().upper()
-        if terminal_issue in ("Y", "YES"):
-            terminal_size = 80
-        else:
-            print("[INFO]: Exiting program...")
-            sleep(1)
-            sys.exit()
+        print("[INFO]: Please enlarge the terminal window to at least 80 characters.")
+        input("Press Enter to exit...")
+        sys.exit()
 except OSError:
     terminal_size = 80
 
@@ -270,11 +266,28 @@ def main_options():
                 if option_input not in ("y", "yes"):
                     print("\n[INFO]: Undo was not performed.")
                 else:
-                    last_action = undo_stack.pop()
+                    last_action = undo_stack[-1]
+
+                    if last_action[0] == "RETURN" and len(last_action) >= 5 and last_action[4] > 0:
+                        refund = input(
+                            f"Has the fine of ${last_action[4]:.2f} been refunded? (y/n): "
+                        ).strip().lower()
+
+                        if refund not in ("y", "yes"):
+                            print("[INFO]: Please refund the fine before undoing this return.")
+                            input("\nPress Enter to continue...")
+                            continue
+
                     print(f"[INFO]: Undoing action: {last_action[0]} (Loan ID: {last_action[1]})")
-                    perform_undo(last_action)
-                    print("[INFO]: Undo complete.")
+
+                    if perform_undo(last_action):
+                        undo_stack.pop()
+                        print("[INFO]: Undo complete.")
+                    else:
+                        print("[ERROR]: Undo failed. The action remains in the undo stack.")
+
                     print(f"Remaining actions in stack: {len(undo_stack)}")
+
             input("\nPress Enter to continue...")
 
 # Function: Main function
