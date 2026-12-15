@@ -500,7 +500,7 @@ def update_member_field(memberID, field, new_value):
         if lines[i] == "\n" or lines[i] == "\r\n":
             continue
 
-        separate = next(csv.reader[lines[i]]))
+        separate = next(csv.reader([lines[i]]))
 
         if len(separate) >= 3 and separate[0] == memberID:
             if field == "Name":

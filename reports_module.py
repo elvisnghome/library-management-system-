@@ -88,7 +88,7 @@ def report_active_loans(terminal_width):
         if i.startswith("LoanId"):
             continue
 
-        separate = next(csv.reader[i]))
+        separate = next(csv.reader([i]))
         if len(separate) >= 7 and separate[5] == "":
             active_loans.append(separate)
 
@@ -175,7 +175,7 @@ def report_overdue_books(terminal_width):
         if i.startswith("LoanId"):
             continue
 
-        separate = next(csv.reader[i]))
+        separate = next(csv.reader([i]))
         if len(separate) >= 7 and separate[5] == "":
             if separate[4] < today:
                 overdue.append(separate)
@@ -262,7 +262,7 @@ def report_members_active(terminal_width):
         if i.startswith("MemberID"):
             continue
 
-        separate = next(csv.reader[i]))
+        separate = next(csv.reader([i]))
         if len(separate) >= 4 and int(separate[3]) > 0:
             members_with_loans.append(separate)
 
@@ -346,7 +346,7 @@ def report_all_books(terminal_width):
         if i.startswith("CopyID"):
             continue
 
-        separate = next(csv.reader[i]))
+        separate = next(csv.reader([i]))
         if len(separate) >= 10:
             total_books += 1
             qty = int(separate[9])
@@ -471,7 +471,7 @@ def report_zero_quantity(terminal_width):
         if i.startswith("CopyID"):
             continue
 
-        separate = next(csv.reader[i]))
+        separate = next(csv.reader([i]))
         if len(separate) >= 10 and int(separate[9]) == 0:
             zero_books.append(separate)
 

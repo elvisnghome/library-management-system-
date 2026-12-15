@@ -478,7 +478,7 @@ def get_book_quantity(copy_id):
         if lines[i] == "\n" or lines[i] == "\r\n":
             continue
 
-        separate = next(csv.reader[lines[i]]))
+        separate = next(csv.reader([lines[i]]))
 
         if len(separate) >= 10 and separate[0] == copy_id:
             return int(separate[9])
@@ -497,7 +497,7 @@ def update_book_field(copy_id, field, new_value):
         if lines[i] == "\n" or lines[i] == "\r\n":
             continue
 
-        separate = next(csv.reader[lines[i]]))
+        separate = next(csv.reader([lines[i]]))
 
         if len(separate) >= 10 and separate[0] == copy_id:
             if field == "Title":
@@ -572,7 +572,7 @@ def option1(terminal_width):
     for i in loan_lines:
         if i == "\n" or i == "\r\n" or i.startswith("LoanId"):
             continue
-        separate = next(csv.reader[i]))
+        separate = next(csv.reader([i]))
         if len(separate) >= 3 and separate[2].isdigit():
             num_part = int(separate[2])
             if num_part > last_copy_num:
@@ -701,7 +701,7 @@ def option2(terminal_width):
                 continue
             if i.startswith("CopyID"):
                 continue
-            all_books.append(next(csv.reader([i]))))
+            all_books.append(next(csv.reader([i])))
         
         # Sort by Title using Merge Sort (import from reports_module)
         from reports_module import merge_sort
@@ -901,7 +901,7 @@ def option4(terminal_width):
             if i.startswith("LoanId"):
                 continue
 
-            separate = next(csv.reader[i]))
+            separate = next(csv.reader([i]))
             if len(separate) >= 7 and separate[2] == copy_id and separate[5] == "":
                 has_active_loan = True
                 break
@@ -925,7 +925,7 @@ def option4(terminal_width):
                 if lines[i] == "\n" or lines[i] == "\r\n":
                     continue
 
-                separate = next(csv.reader[lines[i]]))
+                separate = next(csv.reader([lines[i]]))
 
                 if len(separate) >= 10 and separate[0] == copy_id:
                     lines[i] = ""
