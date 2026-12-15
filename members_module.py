@@ -26,9 +26,9 @@ def check_name(name):
             
             separate = i.split(",")
 
-            name_exist = separate[1]
-            
-            if name_exist == name:
+            name_exist = separate[1].strip()
+
+            if name_exist.casefold() == name.strip().casefold():
                 member_csv.close()
                 return True
         else:
@@ -92,33 +92,47 @@ def check_memberID(memberID):
 # Function: Checking First and Last name
 def name_checker(arg2):
 
-    num_symbols = "0123456789!@#$%^&*()_+-=[]{}|;:',.<>?/~`" + '"'
-
-    has_invalid = True
     attempt = 0
 
-    while has_invalid:
-        has_invalid = False
+    while True:
+        name = input(f"{arg2} name: ").strip()
 
-        arg1 = input(f"{arg2} name: ").strip()
-
-        for i in arg1:
-            if i in num_symbols:
-                has_invalid = True
-                print(f"[ERROR]: {arg2} name must not contain numbers or symbols.")
-                attempt += 1
-                break
-
-        if arg1 == "":
-            has_invalid = True
+        if name == "":
             print(f"[ERROR]: {arg2} name must not be left empty.")
             attempt += 1
-        
+
+        else:
+            valid = True
+
+            # The first and last characters must be letters
+            if not name[0].isalpha() or not name[-1].isalpha():
+                valid = False
+
+            # Check each character in the name
+            for i in range(len(name)):
+                if name[i].isalpha():
+                    continue
+
+                elif name[i] in "-'" and i > 0 and i < len(name) - 1:
+                    if name[i - 1].isalpha() and name[i + 1].isalpha():
+                        continue
+                    else:
+                        valid = False
+                        break
+
+                else:
+                    valid = False
+                    break
+
+            if valid:
+                return name
+
+            print(f"[ERROR]: {arg2} name can only contain letters, hyphens and apostrophes.")
+            attempt += 1
+
         if attempt == 5:
             main.human_verification()
             attempt = 0
-    
-    return arg1          
 
 # Function: Checking email address
 def email_checker():

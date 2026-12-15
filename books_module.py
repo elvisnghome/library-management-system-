@@ -4,24 +4,36 @@ import sys
 main = sys.modules['__main__']
 
 """"REUSEABLE FUNCTIONS"""
-# ----- Binary Search (Chapter 6.1) -----
+# ----- Binary Search -----
 def binary_search_by_title(sorted_data, target):
     low = 0
     high = len(sorted_data) - 1
-    target = target.lower()
-    
+    target = target.strip().casefold()
+
     while low <= high:
         mid = (low + high) // 2
         # Title is at index 1
-        mid_title = sorted_data[mid][1].lower()
-        
+        mid_title = sorted_data[mid][1].strip().casefold()
+
         if mid_title == target:
-            return sorted_data[mid]
+            # Find the first matching title
+            while mid > 0 and sorted_data[mid - 1][1].strip().casefold() == target:
+                mid -= 1
+
+            # Collect all books with the same title
+            matches = []
+            while mid < len(sorted_data) and sorted_data[mid][1].strip().casefold() == target:
+                matches.append(sorted_data[mid])
+                mid += 1
+
+            return matches
+
         elif mid_title < target:
             low = mid + 1
         else:
             high = mid - 1
-    return None
+
+    return []
 
 # Check whether the ISBN exists in the CSV file
 def check_isbn(isbn):
@@ -680,23 +692,26 @@ def option2(terminal_width):
         sorted_books = merge_sort(all_books, 1, True)
         
         # Binary Search
-        found_book = binary_search_by_title(sorted_books, search_value)
-        
-        if found_book:
+        found_books = binary_search_by_title(sorted_books, search_value)
+
+        if found_books:
             print("-"*terminal_width)
-            print("Book Search Results (Binary Search):")
+            print(f"Book Search Results: {len(found_books)} matching record(s) found.")
             print("-"*terminal_width)
-            print(f"- CopyID: {found_book[0]}")
-            print(f"- Title: {found_book[1]}")
-            print(f"- Author: {found_book[2]}")
-            print(f"- ISBN: {found_book[3]}")
-            print(f"- Publisher: {found_book[4]}")
-            print(f"- Publisher Year: {found_book[5]}")
-            print(f"- Genre: {found_book[6]}")
-            print(f"- Language: {found_book[7]}")
-            print(f"- Status: {found_book[8]}")
-            print(f"- Quantity: {found_book[9]}")
-            print("-"*terminal_width)
+
+            for found_book in found_books:
+                print(f"- CopyID: {found_book[0]}")
+                print(f"- Title: {found_book[1]}")
+                print(f"- Author: {found_book[2]}")
+                print(f"- ISBN: {found_book[3]}")
+                print(f"- Publisher: {found_book[4]}")
+                print(f"- Publisher Year: {found_book[5]}")
+                print(f"- Genre: {found_book[6]}")
+                print(f"- Language: {found_book[7]}")
+                print(f"- Status: {found_book[8]}")
+                print(f"- Quantity: {found_book[9]}")
+                print("-"*terminal_width)
+
         else:
             print("[ERROR]: Book not found in system.")
             print("Returning back to Manage Books menu...\n\n")
