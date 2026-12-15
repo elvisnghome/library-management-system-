@@ -223,9 +223,9 @@ def memberID_loan_check():
     attempt = 0
     while True:
         member_id = input("- Member ID: ").strip()
-        if len(member_id) > 1 and member_id[0] == "M" and member_id[1:].isdigit() and int(member_id[1:]) > 1000:
+        if len(member_id) > 1 and member_id[0] == "M" and member_id[1:].isdigit() and int(member_id[1:]) > 0:
             return member_id
-        print("[ERROR]: Enter a Member ID in the format M followed by a number greater than 1000.")
+        print("[ERROR]: Enter a Member ID in the format M followed by a positive number.")
         attempt += 1
         if attempt == 5:
             main.human_verification()
