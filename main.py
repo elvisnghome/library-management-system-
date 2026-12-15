@@ -1,5 +1,6 @@
 # Importing built-in modules
 import os
+import csv
 import sys
 from datetime import datetime
 from time import sleep
@@ -148,7 +149,7 @@ def perform_undo(action):
                 new_lines.append(line)
                 continue
 
-            separate = line.strip().split(",")
+            separate = next(csv.reader[line]))
             if len(separate) >= 7 and separate[0] in loan_ids and separate[5] == "":
                 copy_ids.append(separate[2])
                 removed_ids.append(separate[0])
@@ -182,7 +183,7 @@ def perform_undo(action):
         for i in range(0, len(lines)):
             if lines[i].strip() == "" or lines[i].startswith("LoanId"):
                 continue
-            separate = lines[i].strip().split(",")
+            separate = next(csv.reader[lines[i]]))
             if len(separate) >= 7 and separate[0] == loan_id and separate[5] != "":
                 separate[5] = ""
                 separate[6] = ""

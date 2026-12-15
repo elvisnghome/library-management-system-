@@ -21,7 +21,7 @@ Generated from the original uploaded files and the corrected working copy.
 -            if lines[i].startswith("LoanId"):
 -                continue
 -
--            separate = lines[i].strip().split(",")
+-            separate = next(csv.reader[lines[i]]))
 -            if len(separate) >= 7:
 -                for j in range(0, len(loan_ids)):
 -                    if separate[0] == loan_ids[j]:
@@ -44,7 +44,7 @@ Generated from the original uploaded files and the corrected working copy.
 +                new_lines.append(line)
                  continue
  
--            separate = lines[i].strip().split(",")
+-            separate = next(csv.reader[lines[i]]))
 -            keep = True
 -            if len(separate) >= 7:
 -                for j in range(0, len(loan_ids)):
@@ -54,7 +54,7 @@ Generated from the original uploaded files and the corrected working copy.
 -
 -            if keep == True:
 -                new_lines.append(lines[i])
-+            separate = line.strip().split(",")
++            separate = next(csv.reader[line]))
 +            if len(separate) >= 7 and separate[0] in loan_ids and separate[5] == "":
 +                copy_ids.append(separate[2])
 +                removed_ids.append(separate[0])
@@ -98,7 +98,7 @@ Generated from the original uploaded files and the corrected working copy.
 -            if lines[i].startswith("LoanId"):
 -                continue
 -
-             separate = lines[i].strip().split(",")
+             separate = next(csv.reader[lines[i]]))
 -            if len(separate) >= 7 and separate[0] == loan_id:
 +            if len(separate) >= 7 and separate[0] == loan_id and separate[5] != "":
                  separate[5] = ""
@@ -423,7 +423,7 @@ Generated from the original uploaded files and the corrected working copy.
 +    for i in loan_lines:
 +        if i == "\n" or i == "\r\n" or i.startswith("LoanId"):
 +            continue
-+        separate = i.strip().split(",")
++        separate = next(csv.reader[i]))
 +        if len(separate) >= 3 and separate[2].isdigit():
 +            num_part = int(separate[2])
 +            if num_part > last_copy_num:
@@ -747,7 +747,7 @@ Generated from the original uploaded files and the corrected working copy.
 +        if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("MemberID"):
              continue
 -
-         separate = lines[i].strip().split(",")
+         separate = next(csv.reader[lines[i]]))
          if len(separate) >= 4 and separate[0] == member_id:
              current_count = int(separate[3])
              new_count = current_count + change
@@ -785,7 +785,7 @@ Generated from the original uploaded files and the corrected working copy.
 +        if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("CopyID"):
              continue
 -
-         separate = lines[i].strip().split(",")
+         separate = next(csv.reader[lines[i]]))
          if len(separate) >= 10 and separate[0] == copy_id:
              current_qty = int(separate[9])
              new_qty = current_qty + change
@@ -822,8 +822,8 @@ Generated from the original uploaded files and the corrected working copy.
 +        if line.strip() == "" or line.startswith("LoanId"):
              continue
 -
--        separate = i.strip().split(",")
-+        separate = line.strip().split(",")
+-        separate = next(csv.reader[i]))
++        separate = next(csv.reader[line]))
          if len(separate) >= 7 and separate[0] == loan_id:
 -            if separate[6] == "":
 -                return False
@@ -848,9 +848,9 @@ Generated from the original uploaded files and the corrected working copy.
 -        if i.startswith("LoanId"):
 -            continue
 -
--        separate = i.strip().split(",")
+-        separate = next(csv.reader[i]))
 -        if len(separate) >= 7 and separate[2] == copy_id and separate[1] == member_id and separate[6] == "":
-+        separate = line.strip().split(",")
++        separate = next(csv.reader[line]))
 +        if len(separate) >= 7 and separate[2] == copy_id and separate[1] == member_id and separate[5] == "":
              return separate[0]
      return "not_found"

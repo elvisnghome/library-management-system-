@@ -1,5 +1,6 @@
 # Process a Loan Checkout & Return
 
+import csv
 import sys
 main = sys.modules['__main__']
 
@@ -16,7 +17,7 @@ def check_copyID_available(copy_id):
         if i.startswith("CopyID"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 10 and separate[0] == copy_id:
             if int(separate[9]) > 0:
                 return True
@@ -36,7 +37,7 @@ def check_memberID_loans(member_id):
         if i.startswith("MemberID"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 4 and separate[0] == member_id:
             return True
     return False
@@ -53,7 +54,7 @@ def get_member_active_loans(member_id):
         if i.startswith("MemberID"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 4 and separate[0] == member_id:
             return int(separate[3])
     return 0
@@ -70,7 +71,7 @@ def get_book_title_loans(copy_id):
         if i.startswith("CopyID"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 10 and separate[0] == copy_id:
             return separate[1]
     return "Unknown"
@@ -87,7 +88,7 @@ def get_member_name_loans(member_id):
         if i.startswith("MemberID"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 4 and separate[0] == member_id:
             return separate[1]
     return "Unknown"
@@ -106,7 +107,7 @@ def get_next_loanID():
         if i.startswith("LoanId"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 1 and separate[0].startswith("L"):
             num_part = separate[0].replace("L", "")
             if num_part.isdigit():
@@ -269,7 +270,7 @@ def update_member_loan_count(member_id, change):
     for i in range(0, len(lines)):
         if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("MemberID"):
             continue
-        separate = lines[i].strip().split(",")
+        separate = next(csv.reader[lines[i]]))
         if len(separate) >= 4 and separate[0] == member_id:
             current_count = int(separate[3])
             new_count = current_count + change
@@ -291,7 +292,7 @@ def update_book_quantity(copy_id, change):
     for i in range(0, len(lines)):
         if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("CopyID"):
             continue
-        separate = lines[i].strip().split(",")
+        separate = next(csv.reader[lines[i]]))
         if len(separate) >= 10 and separate[0] == copy_id:
             current_qty = int(separate[9])
             new_qty = current_qty + change
@@ -313,12 +314,12 @@ def check_loan_returned(loan_id):
     for line in lines:
         if line.strip() == "" or line.startswith("LoanId"):
             continue
-        separate = line.strip().split(",")
+        separate = next(csv.reader[line]))
         if len(separate) >= 7 and separate[0] == loan_id:
             return separate[5] != ""
     return "not_found"
 
-def option3(terminal_width):
+def option_checkout(terminal_width):
     
     from time import sleep
     from datetime import datetime, timedelta
@@ -432,7 +433,7 @@ def find_active_loan(copy_id, member_id):
     for line in lines:
         if line.strip() == "" or line.startswith("LoanId"):
             continue
-        separate = line.strip().split(",")
+        separate = next(csv.reader[line]))
         if len(separate) >= 7 and separate[2] == copy_id and separate[1] == member_id and separate[5] == "":
             return separate[0]
     return "not_found"
@@ -453,7 +454,7 @@ def process_return(terminal_width, loan_id):
         if lines[i].startswith("LoanId"):
             continue
 
-        separate = lines[i].strip().split(",")
+        separate = next(csv.reader[lines[i]]))
         if len(separate) >= 7 and separate[0] == loan_id:
             member_id = separate[1]
             copy_id = separate[2]
@@ -515,7 +516,7 @@ def process_return(terminal_width, loan_id):
         input("\nPress Enter to return to Loan Menu...")
 
 # Function: Option 4 - Process a Loan Return
-def option4(terminal_width):
+def option_return(terminal_width):
     
     from time import sleep
 
@@ -605,7 +606,7 @@ def loan_selection(terminal_width):
             return
         elif user_choice == "1":
             print("\n" + "="*terminal_width + "\n")
-            option3(terminal_width)
+            option_checkout(terminal_width)
         else:
             print("\n" + "="*terminal_width + "\n")
-            option4(terminal_width)
+            option_return(terminal_width)

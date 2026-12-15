@@ -1,5 +1,6 @@
 # Manage Library Members (Add, View, Update)
 
+import csv
 import sys
 main = sys.modules['__main__']
 
@@ -24,7 +25,7 @@ def check_name(name):
             # The members.csv file always contains a trailing empty line after the last member. If this blank line is not skipped, the program will try to split an empty string into fields and then access the name or email field, which causes an IndexError and crashes the program.
             # To prevent this, a simple condition is added at the start of the duplicate‑checking loop: any line that consists only of a newline character (\n or \r\n) is skipped. This makes the program robust regardless of whether the file is empty or contains many members.”
             
-            separate = i.split(",")
+            separate = next(csv.reader([i]))
 
             name_exist = separate[1].strip()
 
@@ -52,10 +53,10 @@ def check_email(email):
                 if i == "\n" or i == "\r\n":
                     continue
                 
-                separate = i.split(",")
-                email_exist = separate[2]
+                separate = next(csv.reader([i]))
+                email_exist = separate[2].strip().lower()
                 
-                if email_exist == email:
+                if email_exist == email.strip().lower():
                     member_csv.close()
                     return True
             else:
@@ -79,7 +80,7 @@ def check_memberID(memberID):
                 if i == "\n" or i == "\r\n":
                     continue
                 
-                separate = i.split(",")
+                separate = next(csv.reader([i]))
                 id_exist = separate[0]
                 
                 if id_exist == memberID:
@@ -192,7 +193,7 @@ def printMemberDetails(terminal_width, num, var):
         if lines[i].startswith("MemberID"):
             continue
 
-        columns = lines[i].strip().split(",")
+        columns = next(csv.reader([lines[i]]))
 
         if len(columns) >= 4 and columns[num].lower() == var.lower():
             memberID = columns[0]
@@ -233,7 +234,7 @@ def printAllMembers(terminal_width):
         if i.startswith("MemberID"):
             continue
 
-        columns = i.strip().split(",")
+        columns = next(csv.reader([i]))
         if len(columns) >= 4:
             members.append(columns)
 
@@ -293,7 +294,7 @@ def option1(terminal_width):
                 if i.startswith("MemberID"):
                     continue
 
-                separate = i.split(",")
+                separate = next(csv.reader([i]))
                 if len(separate) >= 1 and separate[0].startswith("M"):
                     num_part = separate[0].replace("M", "")
                     if num_part.isdigit():
@@ -499,7 +500,7 @@ def update_member_field(memberID, field, new_value):
         if lines[i] == "\n" or lines[i] == "\r\n":
             continue
 
-        separate = lines[i].strip().split(",")
+        separate = next(csv.reader[lines[i]]))
 
         if len(separate) >= 3 and separate[0] == memberID:
             if field == "Name":

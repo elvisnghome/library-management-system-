@@ -1,41 +1,9 @@
 # System Reports
 
+import csv
 import sys
+import loans_module
 main = sys.modules['__main__']
-
-# Helper: Get member name from MemberID
-def get_member_name(member_id):
-    member_csv = open("members.csv", "r")
-    lines = member_csv.readlines()
-    member_csv.close()
-
-    for i in lines:
-        if i == "\n" or i == "\r\n":
-            continue
-        if i.startswith("MemberID"):
-            continue
-
-        separate = i.strip().split(",")
-        if len(separate) >= 4 and separate[0] == member_id:
-            return separate[1]
-    return "Unknown"
-
-# Helper: Get book title from CopyID
-def get_book_title(copy_id):
-    book_csv = open("books.csv", "r")
-    lines = book_csv.readlines()
-    book_csv.close()
-
-    for i in lines:
-        if i == "\n" or i == "\r\n":
-            continue
-        if i.startswith("CopyID"):
-            continue
-
-        separate = i.strip().split(",")
-        if len(separate) >= 10 and separate[0] == copy_id:
-            return separate[1]
-    return "Unknown"
 
 # ----- Merge Sort (Chapter 6.3) -----
 def merge_lists(left, right, key_index, ascending):
@@ -120,7 +88,7 @@ def report_active_loans(terminal_width):
         if i.startswith("LoanId"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 7 and separate[5] == "":
             active_loans.append(separate)
 
@@ -138,8 +106,8 @@ def report_active_loans(terminal_width):
         print("[INFO]: No active loans found.")
     else:
         for loan in active_loans:
-            member_name = get_member_name(loan[1])
-            book_title = get_book_title(loan[2])
+            member_name = loans_module.get_member_name_loans(loan[1])
+            book_title = loans_module.get_book_title_loans(loan[2])
             print(f"- {loan[0]:<5.5} | {member_name:<{int(terminal_width*0.2)-11}.{int(terminal_width*0.2)-11}} | {book_title:<{int(terminal_width*0.6)-10}.{int(terminal_width*0.6)-10}} | Due: {loan[4]:>10.10}")
             print("-"*terminal_width)
 
@@ -171,8 +139,8 @@ def report_active_loans(terminal_width):
                 file.write("=" * 60 + "\n\n")
 
                 for loan in active_loans:
-                    member_name = get_member_name(loan[1])
-                    book_title = get_book_title(loan[2])
+                    member_name = loans_module.get_member_name_loans(loan[1])
+                    book_title = loans_module.get_book_title_loans(loan[2])
                     file.write(f"Loan ID   : {loan[0]}\n")
                     file.write(f"Member    : {member_name}\n")
                     file.write(f"Book      : {book_title}\n")
@@ -207,7 +175,7 @@ def report_overdue_books(terminal_width):
         if i.startswith("LoanId"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 7 and separate[5] == "":
             if separate[4] < today:
                 overdue.append(separate)
@@ -226,8 +194,8 @@ def report_overdue_books(terminal_width):
         print("[INFO]: No overdue books found.")
     else:
         for loan in overdue:
-            member_name = get_member_name(loan[1])
-            book_title = get_book_title(loan[2])
+            member_name = loans_module.get_member_name_loans(loan[1])
+            book_title = loans_module.get_book_title_loans(loan[2])
             print(f"- {loan[0]:<5.5} | {member_name:<{int(terminal_width*0.2)-11}.{int(terminal_width*0.2)-11}} | {book_title:<{int(terminal_width*0.6)-10}.{int(terminal_width*0.6)-10}} | Due: {loan[4]:>10.10}")
             print("-"*terminal_width)
 
@@ -259,8 +227,8 @@ def report_overdue_books(terminal_width):
                 file.write("=" * 60 + "\n\n")
 
                 for loan in overdue:
-                    member_name = get_member_name(loan[1])
-                    book_title = get_book_title(loan[2])
+                    member_name = loans_module.get_member_name_loans(loan[1])
+                    book_title = loans_module.get_book_title_loans(loan[2])
                     file.write(f"Loan ID   : {loan[0]}\n")
                     file.write(f"Member    : {member_name}\n")
                     file.write(f"Book      : {book_title}\n")
@@ -294,7 +262,7 @@ def report_members_active(terminal_width):
         if i.startswith("MemberID"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 4 and int(separate[3]) > 0:
             members_with_loans.append(separate)
 
@@ -378,7 +346,7 @@ def report_all_books(terminal_width):
         if i.startswith("CopyID"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 10:
             total_books += 1
             qty = int(separate[9])
@@ -417,7 +385,7 @@ def report_fines(terminal_width):
         if i.startswith("LoanId"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 7 and separate[5] != "":
             fine = float(separate[6])
             if fine > 0:
@@ -435,8 +403,8 @@ def report_fines(terminal_width):
         print("[INFO]: No fines collected.")
     else:
         for loan in returned_with_fine:
-            member_name = get_member_name(loan[1])
-            book_title = get_book_title(loan[2])
+            member_name = loans_module.get_member_name_loans(loan[1])
+            book_title = loans_module.get_book_title_loans(loan[2])
             print(f"- {loan[0]:<5.5} | {member_name:<{int(terminal_width*0.2)-11}.{int(terminal_width*0.2)-11}} | {book_title:<{int(terminal_width*0.6)-10}.{int(terminal_width*0.6)-10}} | Fine: ${round(float(loan[6]), 2):>7.7}")
             print("-"*terminal_width)
 
@@ -468,8 +436,8 @@ def report_fines(terminal_width):
                 file.write("=" * 60 + "\n\n")
 
                 for loan in returned_with_fine:
-                    member_name = get_member_name(loan[1])
-                    book_title = get_book_title(loan[2])
+                    member_name = loans_module.get_member_name_loans(loan[1])
+                    book_title = loans_module.get_book_title_loans(loan[2])
                     file.write(f"Loan ID   : {loan[0]}\n")
                     file.write(f"Member    : {member_name}\n")
                     file.write(f"Book      : {book_title}\n")
@@ -503,7 +471,7 @@ def report_zero_quantity(terminal_width):
         if i.startswith("CopyID"):
             continue
 
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 10 and int(separate[9]) == 0:
             zero_books.append(separate)
 

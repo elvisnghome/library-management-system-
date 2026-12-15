@@ -1,5 +1,6 @@
 # Manage Books (Add, View, Update, Delete)
 
+import csv
 import sys
 main = sys.modules['__main__']
 
@@ -53,7 +54,7 @@ def check_isbn(isbn):
             if i == "\n" or i == "\r\n":
                 continue
 
-            separate = i.split(",")
+            separate = next(csv.reader([i]))
 
             isbn_exist = separate[3]
             
@@ -81,7 +82,7 @@ def check_copyID(copy_id):
             if i == "\n" or i == "\r\n":
                 continue
 
-            separate = i.split(",")
+            separate = next(csv.reader([i]))
             id_exist = separate[0]
 
             if id_exist == copy_id:
@@ -357,7 +358,7 @@ def printBookDetails(terminal_width, num, var):
         if lines[i].startswith("CopyID"):
             continue
 
-        columns = lines[i].strip().split(",")
+        columns = next(csv.reader([lines[i]]))
 
         if columns[num].lower() == var.lower():
             copy_id = columns[0]
@@ -414,7 +415,7 @@ def printBooksByGenre(terminal_width, var):
         if lines[i].startswith("CopyID"):
             continue
 
-        columns = lines[i].strip().split(",")
+        columns = next(csv.reader([lines[i]]))
 
         if len(columns) >= 10 and columns[6].lower() == var.lower():
             count += 1
@@ -456,7 +457,7 @@ def printAllBooks(terminal_width):
         if i.startswith("CopyID"):
             continue
 
-        columns = i.strip().split(",")
+        columns = next(csv.reader([i]))
 
         if len(columns) >= 10:
             count += 1
@@ -477,7 +478,7 @@ def get_book_quantity(copy_id):
         if lines[i] == "\n" or lines[i] == "\r\n":
             continue
 
-        separate = lines[i].strip().split(",")
+        separate = next(csv.reader[lines[i]]))
 
         if len(separate) >= 10 and separate[0] == copy_id:
             return int(separate[9])
@@ -496,7 +497,7 @@ def update_book_field(copy_id, field, new_value):
         if lines[i] == "\n" or lines[i] == "\r\n":
             continue
 
-        separate = lines[i].strip().split(",")
+        separate = next(csv.reader[lines[i]]))
 
         if len(separate) >= 10 and separate[0] == copy_id:
             if field == "Title":
@@ -558,7 +559,7 @@ def option1(terminal_width):
     for i in lines:
         if i == "\n" or i == "\r\n":
             continue
-        separate = i.split(",")
+        separate = next(csv.reader([i]))
         if len(separate) >= 1 and separate[0].isdigit():
             num_part = int(separate[0])
             if num_part > last_copy_num:
@@ -571,7 +572,7 @@ def option1(terminal_width):
     for i in loan_lines:
         if i == "\n" or i == "\r\n" or i.startswith("LoanId"):
             continue
-        separate = i.strip().split(",")
+        separate = next(csv.reader[i]))
         if len(separate) >= 3 and separate[2].isdigit():
             num_part = int(separate[2])
             if num_part > last_copy_num:
@@ -647,26 +648,41 @@ def option2(terminal_width):
 
     elif user_choice == "2":
         print("\n" + "="*terminal_width)
-        search_value = input("- ISBN: ").strip().replace("-", "").replace(" ", "").upper()
-        if len(search_value) == 10:
-            try:
-                search_value = isbn10_13(search_value)
-            except ValueError as error:
-                print(f"[ERROR]: {error}")
-                input("\nPress Enter to return to the Manage Books menu...")
-                return
-        elif len(search_value) == 13 and search_value.isdigit():
-            total = 0
-            for i in range(0, 12):
-                total = total + int(search_value[i]) * (1 if i % 2 == 0 else 3)
-            if (10 - total % 10) % 10 != int(search_value[12]):
-                print("[ERROR]: Invalid ISBN-13 check digit.")
-                input("\nPress Enter to return to the Manage Books menu...")
-                return
-        else:
-            print("[ERROR]: Enter a valid ISBN-10 or ISBN-13.")
-            input("\nPress Enter to return to the Manage Books menu...")
-            return
+
+        attempt = 0
+
+        while True:
+            search_value = input("- ISBN: ").strip().replace("-", "").replace(" ", "").upper()
+            valid = False
+
+            if len(search_value) == 10:
+                try:
+                    search_value = isbn10_13(search_value)
+                    valid = True
+                except ValueError as error:
+                    print(f"[ERROR]: {error}")
+
+            elif len(search_value) == 13 and search_value.isdigit():
+                total = 0
+                for i in range(0, 12):
+                    total = total + int(search_value[i]) * (1 if i % 2 == 0 else 3)
+
+                if (10 - total % 10) % 10 == int(search_value[12]):
+                    valid = True
+                else:
+                    print("[ERROR]: Invalid ISBN-13 check digit.")
+
+            else:
+                print("[ERROR]: Enter a valid ISBN-10 or ISBN-13.")
+
+            if valid:
+                break
+
+            attempt += 1
+            if attempt == 5:
+                main.human_verification()
+                attempt = 0
+
         printBookDetails(terminal_width, 3, search_value)
         input("\nPress Enter to return to the Manage Books menu...")
 
@@ -685,7 +701,7 @@ def option2(terminal_width):
                 continue
             if i.startswith("CopyID"):
                 continue
-            all_books.append(i.strip().split(","))
+            all_books.append(next(csv.reader([i]))))
         
         # Sort by Title using Merge Sort (import from reports_module)
         from reports_module import merge_sort
@@ -717,10 +733,25 @@ def option2(terminal_width):
             print("Returning back to Manage Books menu...\n\n")
         
         input("\nPress Enter to return to the Manage Books menu...")
-        
+
     elif user_choice == "4":
         print("\n" + "="*terminal_width)
-        search_value = input("- Genre: ").strip()
+
+        attempt = 0
+
+        while True:
+            search_value = input("- Genre: ").strip()
+
+            if search_value != "" and "," not in search_value and "\n" not in search_value and "\r" not in search_value:
+                break
+
+            print("[ERROR]: Genre must not be empty or contain commas or line breaks.")
+            attempt += 1
+
+            if attempt == 5:
+                main.human_verification()
+                attempt = 0
+
         printBooksByGenre(terminal_width, search_value)
         input("\nPress Enter to return to the Manage Books menu...")
 
@@ -870,7 +901,7 @@ def option4(terminal_width):
             if i.startswith("LoanId"):
                 continue
 
-            separate = i.strip().split(",")
+            separate = next(csv.reader[i]))
             if len(separate) >= 7 and separate[2] == copy_id and separate[5] == "":
                 has_active_loan = True
                 break
@@ -894,7 +925,7 @@ def option4(terminal_width):
                 if lines[i] == "\n" or lines[i] == "\r\n":
                     continue
 
-                separate = lines[i].strip().split(",")
+                separate = next(csv.reader[lines[i]]))
 
                 if len(separate) >= 10 and separate[0] == copy_id:
                     lines[i] = ""
