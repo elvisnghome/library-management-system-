@@ -133,8 +133,8 @@ def title_check():
         if title == "":
             print("[ERROR]: Book title must not be left empty.")
             attempt += 1
-        elif "," in title or "\n" in title or "\r" in title:
-            print("[ERROR]: Book title must not contain commas or line breaks.")
+        elif "\n" in title or "\r" in title:
+            print("[ERROR]: Book title must not contain line breaks.")
             attempt += 1
         else:
             return title
@@ -255,8 +255,8 @@ def publisher_check():
         if publisher == "":
             print("[ERROR]: Publisher must not be left empty.")
             attempt += 1
-        elif "," in publisher or "\n" in publisher or "\r" in publisher:
-            print("[ERROR]: Publisher must not contain commas or line breaks.")
+        elif "\n" in publisher or "\r" in publisher:
+            print("[ERROR]: Publisher must not contain line breaks.")
             attempt += 1
         else:
             return publisher
@@ -272,8 +272,8 @@ def genre_check():
         if genre == "":
             print("[ERROR]: Genre must not be left empty.")
             attempt += 1
-        elif "," in genre or "\n" in genre or "\r" in genre:
-            print("[ERROR]: Genre must not contain commas or line breaks.")
+        elif "\n" in genre or "\r" in genre:
+            print("[ERROR]: Genre must not contain line breaks.")
             attempt += 1
         else:
             return genre.title()
@@ -354,7 +354,7 @@ def printBookDetails(terminal_width, num, var):
 
         columns = next(csv.reader([lines[i]]))
 
-        if columns[num].lower() == var.lower():
+        if len(columns) >= 10 and num < len(columns) and columns[num].lower() == var.lower():
             copy_id = columns[0]
             title = columns[1]
             author = columns[2]
@@ -477,16 +477,11 @@ def get_book_quantity(copy_id):
 # Function: Update a specific field for a book
 def update_book_field(copy_id, field, new_value):
     with open("books.csv", "r", newline="") as book_csv:
-        lines = book_csv.readlines()
+        rows = list(csv.reader(book_csv))
 
     updated = False
 
-    for i in range(0, len(lines)):
-        if lines[i] == "\n" or lines[i] == "\r\n":
-            continue
-
-        separate = next(csv.reader([lines[i]]))
-
+    for separate in rows:
         if len(separate) >= 10 and separate[0] == copy_id:
             if field == "Title":
                 separate[1] = new_value
@@ -502,15 +497,16 @@ def update_book_field(copy_id, field, new_value):
                 separate[7] = new_value
             elif field == "Quantity":
                 separate[9] = new_value
+            else:
+                return False
 
-            lines[i] = ",".join(separate) + "\n"
             updated = True
             break
 
     if updated == True:
-        book_csv = open("books.csv", "w")
-        book_csv.writelines(lines)
-        book_csv.close()
+        with open("books.csv", "w", newline="") as book_csv:
+            writer = csv.writer(book_csv)
+            writer.writerows(rows)
         return True
     else:
         return False

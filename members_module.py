@@ -480,30 +480,26 @@ def option3(terminal_width):
 # Function: Update a specific field for a member
 def update_member_field(memberID, field, new_value):
     with open("members.csv", "r", newline="") as member_csv:
-        lines = member_csv.readlines()
+        rows = list(csv.reader(member_csv))
 
     updated = False
 
-    for i in range(0, len(lines)):
-        if lines[i] == "\n" or lines[i] == "\r\n":
-            continue
-
-        separate = next(csv.reader([lines[i]]))
-
-        if len(separate) >= 3 and separate[0] == memberID:
+    for separate in rows:
+        if len(separate) >= 4 and separate[0] == memberID:
             if field == "Name":
                 separate[1] = new_value
             elif field == "Email":
                 separate[2] = new_value
+            else:
+                return False
 
-            lines[i] = ",".join(separate) + "\n"
             updated = True
             break
 
     if updated == True:
-        member_csv = open("members.csv", "w")
-        member_csv.writelines(lines)
-        member_csv.close()
+        with open("members.csv", "w", newline="") as member_csv:
+            writer = csv.writer(member_csv)
+            writer.writerows(rows)
         return True
     else:
         return False

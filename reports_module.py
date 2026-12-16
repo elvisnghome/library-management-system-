@@ -380,7 +380,7 @@ def report_fines(terminal_width):
         if i.startswith("LoanId"):
             continue
 
-        separate = next(csv.reader[i]))
+        separate = next(csv.reader([i]))
         if len(separate) >= 7 and separate[5] != "":
             fine = float(separate[6])
             if fine > 0:

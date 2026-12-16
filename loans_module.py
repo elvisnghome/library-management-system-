@@ -258,44 +258,46 @@ def payment_check(fine_amount):
 
 def update_member_loan_count(member_id, change):
     with open("members.csv", "r", newline="") as member_csv:
-        lines = member_csv.readlines()
+        rows = list(csv.reader(member_csv))
 
-    for i in range(0, len(lines)):
-        if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("MemberID"):
-            continue
-        separate = next(csv.reader([lines[i]]))
+    for separate in rows:
         if len(separate) >= 4 and separate[0] == member_id:
             current_count = int(separate[3])
             new_count = current_count + change
+
             if new_count < 0:
                 return False
+
             separate[3] = str(new_count)
-            lines[i] = ",".join(separate) + "\n"
-            member_csv = open("members.csv", "w")
-            member_csv.writelines(lines)
-            member_csv.close()
+
+            with open("members.csv", "w", newline="") as member_csv:
+                writer = csv.writer(member_csv)
+                writer.writerows(rows)
+
             return True
+
     return False
 
 def update_book_quantity(copy_id, change):
     with open("books.csv", "r", newline="") as book_csv:
-        lines = book_csv.readlines()
+        rows = list(csv.reader(book_csv))
 
-    for i in range(0, len(lines)):
-        if lines[i] == "\n" or lines[i] == "\r\n" or lines[i].startswith("CopyID"):
-            continue
-        separate = next(csv.reader([lines[i]]))
+    for separate in rows:
         if len(separate) >= 10 and separate[0] == copy_id:
             current_qty = int(separate[9])
             new_qty = current_qty + change
+
             if new_qty < 0:
                 return False
+
             separate[9] = str(new_qty)
-            lines[i] = ",".join(separate) + "\n"
-            book_csv = open("books.csv", "w")
-            book_csv.writelines(lines)
-            book_csv.close()
+
+            with open("books.csv", "w", newline="") as book_csv:
+                writer = csv.writer(book_csv)
+                writer.writerows(rows)
+
             return True
+
     return False
 
 def check_loan_returned(loan_id):
@@ -430,21 +432,19 @@ def find_active_loan(copy_id, member_id):
 
 def process_return(terminal_width, loan_id):
     from datetime import datetime
-    from time import sleep
 
     with open("loans.csv", "r", newline="") as loan_csv:
-        lines = loan_csv.readlines()
+        rows = list(csv.reader(loan_csv))
 
     updated = False
 
-    for i in range(0, len(lines)):
-        if lines[i] == "\n" or lines[i] == "\r\n":
-            continue
-        if lines[i].startswith("LoanId"):
-            continue
-
-        separate = next(csv.reader([lines[i]]))
+    for separate in rows:
         if len(separate) >= 7 and separate[0] == loan_id:
+            if separate[5] != "":
+                print("[ERROR]: This loan has already been returned.")
+                input("\nPress Enter to return to Loan Menu...")
+                return
+
             member_id = separate[1]
             copy_id = separate[2]
             borrow_date = separate[3]
@@ -474,12 +474,12 @@ def process_return(terminal_width, loan_id):
             print("-"*terminal_width)
 
             confirm = input("Confirm return? (y/n): ").lower()
+
             if confirm not in ("y", "yes"):
                 print("\n[INFO]: Return cancelled.")
                 input("\nPress Enter to return to Loan Menu...")
                 return
 
-            change = 0
             if fine > 0:
                 paid = payment_check(fine)
                 change = paid - fine
@@ -488,20 +488,22 @@ def process_return(terminal_width, loan_id):
 
             separate[5] = today
             separate[6] = str(fine)
-            lines[i] = ",".join(separate) + "\n"
             updated = True
             break
 
     if updated == True:
-        loan_csv = open("loans.csv", "w")
-        loan_csv.writelines(lines)
-        loan_csv.close()
+        with open("loans.csv", "w", newline="") as loan_csv:
+            writer = csv.writer(loan_csv)
+            writer.writerows(rows)
 
         update_book_quantity(copy_id, 1)
         update_member_loan_count(member_id, -1)
 
         print(f"\n[INFO]: Loan '{loan_id}' returned successfully.")
         main.undo_stack.append(("RETURN", loan_id, member_id, copy_id, fine))
+        input("\nPress Enter to return to Loan Menu...")
+    else:
+        print("[ERROR]: Loan record not found.")
         input("\nPress Enter to return to Loan Menu...")
 
 # Function: Option 4 - Process a Loan Return

@@ -135,32 +135,26 @@ def perform_undo(action):
         member_id = action[2]
 
         with open("loans.csv", "r", newline="") as loan_csv:
-            lines = loan_csv.readlines()
+            rows = list(csv.reader(loan_csv))
 
         copy_ids = []
         removed_ids = []
-        new_lines = []
+        new_rows = []
 
-        for line in lines:
-            if line.strip() == "":
-                continue
-            if line.startswith("LoanId"):
-                new_lines.append(line)
-                continue
-
-            separate = next(csv.reader([line]))
+        for separate in rows:
             if len(separate) >= 7 and separate[0] in loan_ids and separate[5] == "":
                 copy_ids.append(separate[2])
                 removed_ids.append(separate[0])
             else:
-                new_lines.append(line)
+                new_rows.append(separate)
 
         if len(removed_ids) == 0:
             print("[ERROR]: The borrowing records could not be found. Undo was not performed.")
             return False
 
         with open("loans.csv", "w", newline="") as loan_csv:
-            loan_csv.writelines(new_lines)
+            writer = csv.writer(loan_csv)
+            writer.writerows(new_rows)
 
         for copy_id in copy_ids:
             loans_module.update_book_quantity(copy_id, 1)
@@ -174,17 +168,14 @@ def perform_undo(action):
         copy_id = action[3]
 
         with open("loans.csv", "r", newline="") as loan_csv:
-            lines = loan_csv.readlines()
+            rows = list(csv.reader(loan_csv))
 
         found = False
-        for i in range(0, len(lines)):
-            if lines[i].strip() == "" or lines[i].startswith("LoanId"):
-                continue
-            separate = next(csv.reader([lines[i]]))
+
+        for separate in rows:
             if len(separate) >= 7 and separate[0] == loan_id and separate[5] != "":
                 separate[5] = ""
                 separate[6] = ""
-                lines[i] = ",".join(separate) + "\n"
                 found = True
                 break
 
@@ -192,14 +183,16 @@ def perform_undo(action):
             print("[ERROR]: The returned loan record could not be found. Undo was not performed.")
             return False
 
-        with open("loans.csv", "w", newline="") as loan.csv:
-            loan_csv.writelines(lines)
+        with open("loans.csv", "w", newline="") as loan_csv:
+            writer = csv.writer(loan_csv)
+            writer.writerows(rows)
 
         loans_module.update_book_quantity(copy_id, -1)
         loans_module.update_member_loan_count(member_id, 1)
         return True
 
     return False
+
 def main_options():
     current_date = datetime.now().strftime("%Y-%m-%d")
     current_time = datetime.now().strftime("%H:%M:%S")
